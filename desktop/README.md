@@ -94,7 +94,7 @@ cargo run --example licence -- issue ~/study-ops-keys/licence-signing.key 1001 2
 3. GitHub Actions builds the macOS Apple silicon, macOS Intel and Windows installers, signs the updates, and attaches everything to a **draft** release with the text in `RELEASE_NOTES.md`.
 4. Try the installers, then publish the draft. The Downloads page updates itself to link to it, and installed apps offer it as an update.
 
-To build without releasing, run the "Desktop app release" workflow by hand. The builds are not signed yet; see [PLAN.md](PLAN.md#signing).
+Every push is also tested and built on Windows, Apple silicon and Intel by the "Desktop app" workflow. To try a build, open its run on GitHub and download the installer under **Artifacts** (kept for two weeks, and you need to be signed in). The builds are not signed yet; see [PLAN.md](PLAN.md#signing).
 
 ## Check and build
 

@@ -1,0 +1,78 @@
+name: Desktop app
+
+# Tests and builds the app on Windows, Apple silicon and Intel for every push. The installers are kept with
+# the run for two weeks, under "Artifacts". desktop-release.yml uses the same job for releases.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to a branch replaces the run before it, except on main.
+concurrency:
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false # one system failing should not hide how the others did
+      matrix:
+        include:
+          - { name: macOS Apple silicon, runner: macos-15, target: aarch64-apple-darwin }
+          - { name: macOS Intel, runner: macos-15-intel, target: x86_64-apple-darwin }
+          - { name: Windows, runner: windows-2025, target: x86_64-pc-windows-msvc }
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      # Windows would change the line endings, and the app would then take its own library for an outdated one.
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "desktop-v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but desktop/package.json has version $version."
+            exit 1
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+      - run: npm ci
+      # The Rust tests need the built page. `tauri build` makes it again for the app itself.
+      - run: npm run build && npm test -- --locked
+      - run: npx tauri build --target ${{ matrix.target }} -- --locked
+      # The same names every time, so the Downloads page can link to them.
+      - name: Collect the installers
+        env:
+          BUNDLE: src-tauri/target/${{ matrix.target }}/release/bundle
+        run: |
+          mkdir installers
+          case "${{ matrix.target }}" in
+            *-apple-darwin)
+              name=${{ matrix.target == 'x86_64-apple-darwin' && 'study-ops-mac-intel' || 'study-ops-mac-apple-silicon' }}
+              cp "$BUNDLE"/dmg/*.dmg "installers/$name.dmg"
+              # What an installed app downloads to update itself. Windows uses its installers for that.
+              COPYFILE_DISABLE=1 tar -czf "installers/$name.app.tar.gz" -C "$BUNDLE/macos" study-ops.app ;;
+            x86_64-pc-windows-msvc)
+              cp "$BUNDLE"/nsis/*.exe installers/study-ops-windows.exe
+              cp "$BUNDLE"/msi/*.msi installers/study-ops-windows.msi ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: study-ops-${{ matrix.target }}
+          path: desktop/installers/*
+          if-no-files-found: error
+          retention-days: 14
