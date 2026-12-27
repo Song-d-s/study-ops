@@ -82,7 +82,9 @@ test('creates a repository for one site and picks it for another', async () => {
 
   await settings.getByRole('button', { name: 'Continue' }).click();
   await settings.getByText("You're ready to solve").waitFor();
-  await settings.getByText('CodeChef goes to octo/codechef-ops.').waitFor();
+  const route = (id: string) => settings.locator(`#routes [data-platform=${id}]`);
+  assert.equal(await route('codechef').getByRole('link', { name: 'octo/codechef-ops' }).getAttribute('href'), 'https://github.com/octo/codechef-ops');
+  await route('leetcode').getByText('Only this browser').waitFor();
   await shot(settings, 'wizard-3');
   assert.equal(await settings.locator('#sites a svg path:not([d=""])').count(), 4);
   assert.equal(await settings.getByRole('link', { name: 'LeetCode', exact: true }).getAttribute('href'), 'https://leetcode.com/problemset/');

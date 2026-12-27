@@ -3,10 +3,10 @@ import { GitHubError, type Repo } from '../github/api.ts';
 import { connectWithToken, currentToken, finishDeviceFlow, startDeviceFlow } from '../github/auth.ts';
 import { createRepo, listRepos, newRepoUrl } from '../github/repos.ts';
 import { PLATFORMS, solvedSummary } from '../platforms/index.ts';
-import { LOGOS } from '../platforms/logos.ts';
 import { load, save } from '../storage.ts';
 import { explain } from '../sync.ts';
 import type { Message } from '../types.ts';
+import { logo } from './logo.ts';
 import { pastSolutions, startImport } from './past.ts';
 
 declare const GITHUB_CLIENT_ID: string;
@@ -44,7 +44,7 @@ async function syncWaiting() {
   await chrome.runtime.sendMessage(message);
 }
 
-const renderPast = pastSolutions($('past'), $<HTMLButtonElement>('refresh'), $('past-summary'));
+const renderPast = pastSolutions($('past'));
 
 let repos: Repo[] = [];
 let installed = true;
@@ -100,8 +100,8 @@ async function render() {
   $('progress-text').textContent = solved.length ? solvedSummary(solved)
     : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself.";
   $('download').hidden = !solved.length;
-  $('github-state').textContent = synced.length ? `${synced.map(p => `${p.name} goes to ${chosen[p.id]}`).join(', ')}.`
-    : auth ? 'Connected, but no repository is chosen yet.' : 'Not connected.';
+  $('github-state').textContent = synced.length ? 'Where each site\'s solutions go.' : auth ? 'Connected, but no repository is chosen yet.' : 'Not connected.';
+  $('routes').replaceChildren(...(auth ? PLATFORMS.map(p => route(p, chosen[p.id])) : []));
   $('github-change').textContent = synced.length ? 'Change' : auth ? 'Choose repositories' : 'Connect GitHub';
 
   await renderPast();
@@ -109,6 +109,27 @@ async function render() {
   const blocked = await blockedSites();
   $('access').hidden = !blocked.length;
   $('blocked').textContent = blocked.map(p => p.name).join(' and ');
+}
+
+/** One site pointing at its repository, or at this browser if it has none. */
+function route(site: (typeof PLATFORMS)[number], repo?: string) {
+  const row = tile(document.createElement('li'), site);
+  const arrow = document.createElement('span');
+  arrow.className = 'arrow';
+  arrow.setAttribute('role', 'img');
+  arrow.setAttribute('aria-label', 'goes to');
+  const target = document.createElement(repo ? 'a' : 'span');
+  target.className = 'target';
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', repo ? '#github-icon' : '#browser-icon');
+  icon.append(use);
+  target.append(icon, repo ?? 'Only this browser');
+  if (target instanceof HTMLAnchorElement) Object.assign(target, { href: `https://github.com/${repo}`, target: '_blank', rel: 'noopener' });
+  else row.classList.add('local');
+  row.append(arrow, target);
+  return row;
 }
 
 /** Reads the user's repositories again. Also runs when they come back from GitHub. */
@@ -287,14 +308,8 @@ $('repos').append(...rows.map(r => r.row));
 
 /** Puts a platform's logo and name into a tile. */
 function tile<T extends HTMLElement>(box: T, { id, name }: (typeof PLATFORMS)[number]): T {
-  const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  logo.setAttribute('viewBox', '0 0 24 24');
-  logo.setAttribute('aria-hidden', 'true');
-  path.setAttribute('d', LOGOS[id] ?? '');
-  logo.append(path);
   box.dataset.platform = id;
-  box.append(logo, name);
+  box.append(logo(id), name);
   return box;
 }
 $('platforms').append(...PLATFORMS.map(p => tile(document.createElement('li'), p)));

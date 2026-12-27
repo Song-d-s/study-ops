@@ -36,7 +36,7 @@ test('finishing setup brings in past solutions, and Refresh adds only what is ne
   const settings = await browser.open(`${browser.extension}/options.html`);
   await connect(settings, hub, 'leetcode');
   await settings.getByRole('button', { name: 'Continue', exact: true }).click();
-  await settings.getByText('All 60 solved problems are saved.').waitFor({ timeout: 90_000 });
+  await settings.locator('[data-platform=leetcode]').getByText('60 of 60 (100%)').waitFor({ timeout: 90_000 });
   assert.equal(read, TOTAL);
   await settings.getByText('60 problems saved: LeetCode 60.').waitFor();
   for (let i = 0; Object.keys(hub.files).length < 1 + 2 * TOTAL && i < 300; i++) await settings.waitForTimeout(100);
@@ -47,25 +47,47 @@ test('finishing setup brings in past solutions, and Refresh adds only what is ne
 
   slugs.push('problem-61');
   const popup = await browser.open(`${browser.extension}/popup.html`);
-  await popup.getByRole('button', { name: 'Refresh' }).click();
-  await popup.getByText('All 61 solved problems are saved.').waitFor({ timeout: 90_000 });
+  const row = (id: string) => popup.locator(`.site[data-platform=${id}]`);
+  await popup.getByRole('button', { name: 'Refresh all' }).click();
+  await row('leetcode').getByText('61 of 61 (100%)').waitFor({ timeout: 90_000 });
   assert.equal(read, TOTAL + 1);
-  await popup.setViewportSize({ width: 340, height: 620 });
-  await popup.getByRole('button', { name: 'Refresh' }).waitFor({ timeout: 90_000 }); // Every site has finished.
-  await popup.getByText('Import finished: 61 of 61 (100%)').waitFor();
+  await popup.getByRole('button', { name: 'Refresh all' }).waitFor({ timeout: 90_000 }); // Every site has finished.
+  await popup.setViewportSize({ width: 340, height: 720 });
   await shot(popup, 'popup-import');
-  // How it looks partway, which goes by too quickly here to catch.
+
+  // Stopping one site partway keeps what it read, and refreshing that site reads only the rest.
+  const more = 200;
+  slugs.push(...Array.from({ length: more }, (_, i) => `problem-${62 + i}`));
+  await popup.getByRole('button', { name: 'Refresh LeetCode' }).click();
+  await popup.waitForFunction(() => document.querySelector<HTMLProgressElement>('[data-platform=leetcode] progress')!.value > 65);
+  await popup.getByRole('button', { name: 'Stop LeetCode' }).click();
+  await row('leetcode').getByText('Stopped. Refresh to carry on.').waitFor();
+  await popup.waitForTimeout(500);
+  const before = read;
+  await popup.waitForTimeout(1000);
+  assert.equal(read, before);
+  assert.ok(read < TOTAL + 1 + more, `${read} read`);
+  await popup.getByRole('button', { name: 'Refresh LeetCode' }).click();
+  await row('leetcode').getByText('261 of 261 (100%)').waitFor({ timeout: 90_000 });
+  assert.equal(read, TOTAL + 1 + more);
+
+  // How it looks partway, and the buttons for one site and for all.
   const imports = { leetcode: { state: 'running', total: 1032, have: 412, from: { at: Date.now() - 900_000, have: 26 } }, hackerrank: { state: 'running', have: 0 },
     gfg: { state: 'done', total: 78, have: 78 }, codechef: { state: 'failed', have: 0, note: 'Sign in to CodeChef, then refresh.' } };
   await popup.evaluate(imports => chrome.storage.local.set({ imports }), imports);
-  await popup.getByText('Import running: 490 of 1,110 (44%)').waitFor();
-  assert.equal(await popup.locator('progress').count(), 2);
+  await popup.getByText('490 of 1,110 (44%)').waitFor();
+  assert.equal(await popup.locator('progress').count(), 5);
+  await popup.waitForTimeout(400); // The bars slide into place.
   await shot(popup, 'popup-running');
-  await popup.evaluate(() => chrome.storage.local.set({ imports: {} }));
-  await shot(settings, 'settings-import');
+  await shot(settings, 'settings-running');
+  await popup.getByRole('button', { name: 'Stop LeetCode' }).click();
+  await popup.getByRole('button', { name: 'Refresh LeetCode' }).waitFor();
+  await popup.getByRole('button', { name: 'Stop HackerRank' }).waitFor();
+  await popup.getByRole('button', { name: 'Stop all' }).click();
+  await popup.getByRole('button', { name: 'Refresh all' }).waitFor();
 
   signedIn = false;
-  await popup.getByRole('button', { name: 'Refresh' }).click();
+  await popup.getByRole('button', { name: 'Refresh LeetCode' }).click();
   await popup.getByText('Sign in to LeetCode, then refresh.').waitFor();
 });
 

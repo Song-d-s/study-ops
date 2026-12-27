@@ -135,7 +135,7 @@ test('a new solution goes to GitHub first, ahead of past ones that are waiting',
 test('the time left follows the pace so far', () => {
   const at = (have: number, minutes: number) => timeLeft({ state: 'running', total: 1026, have, from: { at: 0, have: 26 } }, minutes * 60_000);
   assert.equal(at(28, 1), ''); // Too early to say.
-  assert.equal(at(526, 20), 'About 20 min left.');
-  assert.equal(at(126, 20), 'About 3 hours left.');
-  assert.equal(at(1020, 30), 'Less than a minute left.');
+  assert.equal(at(526, 20), 'About 20 min left');
+  assert.equal(at(126, 20), 'About 3 hours left');
+  assert.equal(at(1020, 30), 'Less than a minute left');
 });

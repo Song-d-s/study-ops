@@ -5,7 +5,7 @@ import { pastSolutions } from './past.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 
-const renderPast = pastSolutions($('past'), $('refresh') as HTMLButtonElement, $('past-summary'));
+const renderPast = pastSolutions($('past'));
 
 function row(title: string, note: string, url?: string) {
   const item = document.createElement('li');

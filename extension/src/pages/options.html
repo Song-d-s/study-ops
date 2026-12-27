@@ -95,14 +95,16 @@
     <div id="earlier">
       <h3>Solved before</h3>
       <p class="mute">study-ops reads your past accepted solutions from each site you're signed in to. It may open a tab for a site in the background, and close it when done. With many solutions this can take over half an hour. You can close this page, but keep the browser open.</p>
-      <p id="past-summary" role="status" hidden></p>
-      <ul id="past"></ul>
-      <p><button id="refresh" class="quiet" type="button">Refresh</button></p>
+      <div id="past"></div>
     </div>
     <dl>
       <div><dt>This browser</dt><dd>Saves every solution. Removing the extension deletes them, so download a copy first. <button id="download" class="link" type="button" hidden>Download my solutions</button></dd></div>
-      <div><dt>GitHub</dt><dd><span id="github-state"></span> <button id="github-change" class="link" type="button"></button></dd></div>
     </dl>
+    <div id="github-links">
+      <div class="head"><h3>GitHub</h3><button id="github-change" class="quiet small" type="button"></button></div>
+      <p id="github-state" class="mute"></p>
+      <ul id="routes"></ul>
+    </div>
     <div class="nav"><button id="restart" class="quiet" type="button"></button></div>
   </section>
 </main>

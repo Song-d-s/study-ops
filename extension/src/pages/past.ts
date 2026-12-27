@@ -1,58 +1,93 @@
 import { PLATFORMS } from '../platforms/index.ts';
 import { load, type Import } from '../storage.ts';
-import type { Message } from '../types.ts';
+import type { Message, PlatformId } from '../types.ts';
+import { logo } from './logo.ts';
 
-const count = (n: number) => n.toLocaleString('en');
-
-export function describe({ state, total, have, note }: Import): string {
-  const progress = total === undefined ? '' : have === total ? (total === 1 ? 'Your 1 solved problem is saved.' : `All ${count(total)} solved problems are saved.`) : `${count(have)} of ${count(total)} solved problems saved.`;
-  if (state === 'running') return total === undefined ? 'Counting what you solved…' : `${count(have)} of ${count(total)} solved problems saved so far…`;
-  if (state === 'stopped') return `${progress} Stopped. Refresh to carry on.`.trim();
-  return [total === 0 ? 'No solved problems yet.' : progress, note].filter(Boolean).join(' ');
-}
-
-const send = (message: Message) => chrome.runtime.sendMessage(message);
-
-/** Starts bringing in past solutions. The background carries on after this page closes. */
-export const startImport = () => send({ type: 'import' });
+const number = (n: number) => n.toLocaleString('en');
+const percent = (have: number, total: number) => Math.floor(have / total * 100);
 
 /** Roughly how long is left, once there is enough to go by. */
 export function timeLeft({ total, have, from }: Import, now = Date.now()): string {
   if (total === undefined || !from || have - from.have < 5) return '';
   const minutes = (now - from.at) / (have - from.have) * (total - have) / 60_000;
-  if (minutes < 1) return 'Less than a minute left.';
-  return minutes < 90 ? `About ${Math.round(minutes)} min left.` : `About ${Math.round(minutes / 60)} hours left.`;
+  if (minutes < 1) return 'Less than a minute left';
+  return minutes < 90 ? `About ${Math.round(minutes)} min left` : `About ${Math.round(minutes / 60)} hours left`;
 }
 
-/** Shows how each site is doing, with the button that starts or stops it. Returns the function that redraws it. */
-export function pastSolutions(list: HTMLElement, button: HTMLButtonElement, summary: HTMLElement) {
-  let busy = false;
-  button.addEventListener('click', () => void (busy ? send({ type: 'stop' }) : startImport()));
+/** The line under a site's bar. */
+export function describe(one: Import | undefined): string {
+  if (!one) return 'Not checked yet';
+  const { state, total, have, note } = one;
+  if (state === 'running') return total === undefined ? 'Counting what you solved…' : timeLeft(one) || 'Importing…';
+  if (state === 'stopped') return 'Stopped. Refresh to carry on.';
+  if (note) return note;
+  return total === 0 ? 'No solved problems yet' : have === total ? 'All saved' : `${number(total! - have)} not saved`;
+}
+
+const send = (message: Message) => chrome.runtime.sendMessage(message);
+
+/** Starts bringing in past solutions, from one site or all. The background carries on after this page closes. */
+export const startImport = (platform?: PlatformId) => send({ type: 'import', platform });
+
+function setBar(bar: HTMLProgressElement, have: number, total: number | undefined, busy: boolean) {
+  bar.max = total || 1;
+  // Without a value, the bar moves by itself, which fits while the problems are still being counted.
+  if (busy && total === undefined) bar.removeAttribute('value');
+  else bar.value = total ? have : 0;
+}
+
+/** Fills `box` with a bar for each site and one for all of them, with buttons to start and stop. Returns the function that redraws it. */
+export function pastSolutions(box: HTMLElement) {
+  let imports: Partial<Record<PlatformId, Import>> = {};
+  const isBusy = (id: PlatformId) => imports[id]?.state === 'running';
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '') => Object.assign(document.createElement(tag), { className });
+
+  // Built once and then only updated, so a button keeps its focus while the numbers change.
+  function row(label: Node[], name: string, press: () => void) {
+    const element = make('div', 'site');
+    const title = make('b');
+    title.append(...label);
+    const amount = make('span', 'amount');
+    const bar = make('progress');
+    bar.setAttribute('aria-label', name);
+    const note = make('small', 'mute');
+    const button = make('button', 'quiet small');
+    button.type = 'button';
+    button.addEventListener('click', press);
+    element.append(title, amount, button, bar, note);
+    return { element, amount, bar, note, button };
+  }
+
+  const all = row(['All sites'].map(t => document.createTextNode(t)), 'All sites', () =>
+    void (PLATFORMS.some(p => isBusy(p.id)) ? send({ type: 'stop' }) : startImport()));
+  all.element.classList.add('all');
+  all.button.className = 'small';
+  const sites = PLATFORMS.map(p => {
+    const one = row([logo(p.id), document.createTextNode(p.name)], p.name, () => void (isBusy(p.id) ? send({ type: 'stop', platform: p.id }) : startImport(p.id)));
+    one.element.dataset.platform = p.id;
+    return { id: p.id, name: p.name, ...one };
+  });
+  box.replaceChildren(all.element, ...sites.map(s => s.element));
+
   return async () => {
-    const imports = await load('imports');
-    busy = Object.values(imports).some(i => i.state === 'running');
-    button.textContent = busy ? 'Stop' : 'Refresh';
-    const known = Object.values(imports).filter(i => i.total);
-    const [have, total] = [known.reduce((n, i) => n + i.have, 0), known.reduce((n, i) => n + i.total!, 0)];
-    summary.hidden = !busy && !total;
-    summary.textContent = `${busy ? 'Import running' : 'Import finished'}${total ? `: ${count(have)} of ${count(total)} (${Math.floor(have / total * 100)}%)` : '…'}`;
-    if (!busy && Object.values(imports).some(i => i.state === 'stopped' || (i.state === 'failed' && i.total))) summary.textContent = summary.textContent.replace('finished', 'paused');
-    list.replaceChildren(...PLATFORMS.filter(p => imports[p.id]).map(p => {
-      const item = document.createElement('li');
-      const text = document.createElement('small');
-      text.className = 'mute';
-      const one = imports[p.id]!;
-      text.textContent = [describe(one), one.state === 'running' && timeLeft(one)].filter(Boolean).join(' ');
-      item.append(p.name);
-      if (one.state === 'running' || (one.total && one.have < one.total)) {
-        const bar = document.createElement('progress');
-        bar.setAttribute('aria-label', `${p.name} import`);
-        // Without a value, the bar moves by itself, which fits while the problems are still being counted.
-        if (one.total !== undefined) Object.assign(bar, { max: one.total || 1, value: one.have });
-        item.append(bar);
-      }
-      item.append(text);
-      return item;
-    }));
+    imports = await load('imports');
+    const amount = (have: number, total?: number) => total ? `${number(have)} of ${number(total)} (${percent(have, total)}%)` : '';
+    for (const s of sites) {
+      const one = imports[s.id];
+      const busy = isBusy(s.id);
+      s.amount.textContent = amount(one?.have ?? 0, one?.total);
+      setBar(s.bar, one?.have ?? 0, one?.total, busy);
+      s.note.textContent = describe(one);
+      s.button.textContent = busy ? 'Stop' : 'Refresh';
+      s.button.setAttribute('aria-label', `${busy ? 'Stop' : 'Refresh'} ${s.name}`);
+    }
+    const known = Object.values(imports);
+    const busy = known.filter(i => i.state === 'running').length;
+    const have = known.reduce((n, i) => n + (i.total ? i.have : 0), 0);
+    const total = known.reduce((n, i) => n + (i.total ?? 0), 0);
+    all.amount.textContent = amount(have, total);
+    setBar(all.bar, have, total || undefined, busy > 0);
+    all.note.textContent = busy ? `${busy} ${busy === 1 ? 'site' : 'sites'} running` : !known.length ? 'Not checked yet' : have === total && total ? 'Everything is saved' : 'Not running';
+    all.button.textContent = busy ? 'Stop all' : 'Refresh all';
   };
 }

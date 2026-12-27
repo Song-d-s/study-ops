@@ -12,9 +12,9 @@ export interface Site {
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 /** Browsers stop an extension's background after 30 idle seconds. Asking the browser for something counts as activity. */
-export async function rest(ms: number) {
-  for (let left = ms; left > 0; left -= 20_000) {
-    await wait(Math.min(left, 20_000));
+async function rest(ms: number, stopped: () => boolean) {
+  for (let left = ms; left > 0 && !stopped(); left -= 1000) {
+    await wait(Math.min(left, 1000));
     await chrome.runtime.getPlatformInfo();
   }
 }
@@ -80,7 +80,7 @@ export async function withSite<T>(id: PlatformId, pause: number, stopped: () => 
   const site: Site = {
     async json(url, body) {
       for (let attempt = 0; attempt < 6; attempt++) {
-        await rest(attempt ? pause * 10 * 2 ** attempt : pause);
+        await rest(attempt ? pause * 10 * 2 ** attempt : pause, stopped);
         const { status, text } = await send({ type: 'fetch', url, ...(body !== undefined && { body: JSON.stringify(body) }) });
         if (status === 404) return null;
         if (status === 401 || (status === 403 && id !== 'leetcode')) throw new Halt(`Sign in to ${name}, then refresh.`);

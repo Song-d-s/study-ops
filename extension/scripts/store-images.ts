@@ -31,13 +31,13 @@ const site: Site = (method, path) => {
   return { status: 200, type: 'text/html', body: PROBLEM, cookies: ['csrftoken=c; Path=/; Secure'] };
 };
 
+const REPOS = { leetcode: hub.repo, codechef: 'your-name/codechef-ops' };
 const example = (platform: string, title: string, hoursAgo: number) => ({
   submission: { platform, id: title, number: null, slug: title.toLowerCase().replaceAll(' ', '-'), title, url: 'https://example.com/', difficulty: 'Easy', topics: [], extension: 'py', code: '' },
-  at: Date.now() - hoursAgo * 3_600_000, ...(platform === 'leetcode' && { url: 'https://example.com/', repo: hub.repo }),
+  at: Date.now() - hoursAgo * 3_600_000, ...(platform in REPOS && { url: 'https://example.com/', repo: REPOS[platform as keyof typeof REPOS] }),
 });
 const SOLVED = [example('codechef', 'Ticket Queue', 50), example('gfg', 'Pair With a Target', 30), example('hackerrank', 'Balanced Brackets', 26),
   example('leetcode', 'Island Count', 8), example('leetcode', 'Merge Two Lists', 3)];
-const REPOS = { leetcode: hub.repo };
 const AUTH = { kind: 'token', login: 'your-name', token: hub.token };
 
 const browser = await launch(['leetcode.com'], site, hub, `${root}dist/chrome`);
