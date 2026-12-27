@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PORTAL, getReceipt } from '../lib/checkout';
-import { copyText } from '../lib/hooks';
+import { copyText, useInBrowser } from '../lib/hooks';
+import { to } from '../lib/url';
 
 const TEXT = {
   paid: ['You’re all set', 'Thank you for supporting study-ops. Dodo Payments has emailed your receipt and licence key.'],
@@ -11,7 +12,8 @@ const TEXT = {
 
 // Where Dodo's checkout sends people back to.
 export default function Thanks() {
-  const r = getReceipt();
+  // The built page has no receipt in it, so show one only once React has taken the page over.
+  const r = useInBrowser() ? getReceipt() : null;
   const [copied, setCopied] = useState(false);
   const [title, text] = TEXT[r?.result ?? 'none'];
   const keys = r?.result === 'paid' ? r.keys : [];
@@ -29,9 +31,9 @@ export default function Thanks() {
           </div>
         )}
         <div className="cta-row">
-          {r?.result === 'failed' ? <a className="btn primary" href="#pricing">Back to pricing</a> : <a className="btn primary" href="#solutions">Browse solutions</a>}
+          {r?.result === 'failed' ? <a className="btn primary" href={to('pricing/')}>Back to pricing</a> : <a className="btn primary" href={to('#solutions')}>Browse solutions</a>}
           {PORTAL && <a className="btn ghost" href={PORTAL}>Manage or cancel your plan</a>}
-          <a className="btn ghost" href="#contact">Get help</a>
+          <a className="btn ghost" href={to('contact/')}>Get help</a>
         </div>
       </div></section>
     </main>

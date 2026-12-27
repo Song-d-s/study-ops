@@ -3,6 +3,7 @@ import { ON_SALE } from '../data/payments';
 import { POLICIES_READY, POLICY, REFUND_DAYS, SHOW_POLICIES } from '../data/policies';
 import { REPO, TRIAL_DAYS } from '../data/site';
 import { PORTAL } from '../lib/checkout';
+import { to } from '../lib/url';
 
 export type PolicyId = 'terms' | 'privacy' | 'refunds';
 type Section = [heading: string, body: ReactNode];
@@ -33,13 +34,13 @@ const PAGES: Record<PolicyId, { title: string; short: ReactNode; sections: Secti
         </ul>
       </>],
       ['Pro and Teams', <>
-        <p>The <a href="#pricing">pricing page</a> shows what each plan includes and costs. Pro is for one person. Teams is for the number of people you buy it for, and each of them gets their own licence key.</p>
+        <p>The <a href={to('pricing/')}>pricing page</a> shows what each plan includes and costs. Pro is for one person. Teams is for the number of people you buy it for, and each of them gets their own licence key.</p>
         <p>If you’re under 18, ask a parent or guardian to buy the plan for you.</p>
       </>],
       ['Payment', <p>{DODO} is the seller for every purchase. It takes the payment, adds any tax that applies, and sends your receipt. Its <a href="https://dodopayments.com/legal/buyer-terms">buyer terms</a> apply to the purchase as well as these.</p>],
       ['Free trial', <p>Pro starts with a {TRIAL_DAYS}-day free trial, once per person. You may be asked for a payment method at the start. If you don’t cancel before the trial ends, the plan begins and you’re charged for the first month or year.</p>],
       ['Renewal and cancelling', <>
-        <p>Plans renew every month or year, at the price you agreed to, until you cancel. You can cancel at any time in the <Portal />, and the <a href="#refunds">Refund and Cancellation Policy</a> explains what happens next.</p>
+        <p>Plans renew every month or year, at the price you agreed to, until you cancel. You can cancel at any time in the <Portal />, and the <a href={to('refunds/')}>Refund and Cancellation Policy</a> explains what happens next.</p>
         <p>If we raise the price of your plan, we’ll email you at least 30 days before it applies to you, so you can cancel first.</p>
       </>],
       ['The AI assistant', <p>The assistant uses an API key you get from an AI provider. That provider bills you separately, and its own terms apply. AI answers can be wrong, so check them. The assistant never submits anything for you.</p>],
@@ -63,13 +64,13 @@ const PAGES: Record<PolicyId, { title: string; short: ReactNode; sections: Secti
         <ul>
           <li><b>Your theme choice</b> (light, dark or system) is saved in your browser. It isn’t sent to us.</li>
           <li><b>Your time zone</b> is read in your browser to show prices in rupees or dollars. It isn’t saved. If you go to the checkout from an Indian time zone, the link tells Dodo Payments to start with India as the country.</li>
-          <li><b>Your IP address</b> is logged by GitHub, which hosts the site, to keep it secure. We don’t receive those logs. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</li>
+          <li><b>Your IP address</b> is handled by Cloudflare, which serves the site, to deliver pages and protect the site from attacks. We don’t use it to identify you. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>
         </ul>
         <p>We don’t set cookies on this site, and we don’t build a profile of you.</p>
       </>],
       ['When you write to us', <>
         <p>If you email us, we get your address and whatever you write, and use them to reply.</p>
-        <p>The contact and submission forms on this site aren’t connected yet, so what you type in them isn’t sent to us or saved. We’ll update this page before that changes.</p>
+        <p>When you send the contact form, your name, email, message and the details you fill in go through Google Apps Script on our own Google account, which emails them to us. Google handles them under its <a href="https://policies.google.com/privacy">privacy policy</a>. The problem submission form isn’t connected yet, so what you type there isn’t sent or saved.</p>
       </>],
       ['When you contribute on GitHub', <p>Issues, pull requests and your GitHub name are public, and stay in the project’s history. GitHub’s privacy statement covers them.</p>],
       ['When you buy a plan', <>
@@ -78,7 +79,7 @@ const PAGES: Record<PolicyId, { title: string; short: ReactNode; sections: Secti
       </>],
       ['The apps and the AI assistant', <p>The desktop app, browser extensions and AI assistant aren’t released yet. Before each one is, we’ll explain here what it stores and sends.</p>],
       ['Why we’re allowed to use it', <p>We use purchase details to provide the plan you bought and to meet tax and accounting law. We use your messages to answer you, which is in both our interests. We don’t sell personal data, or use it for advertising.</p>],
-      ['Who else sees it', <p>Only GitHub, Dodo Payments and our email provider, for the reasons above, or an authority when the law requires it. They may process data in other countries, with the safeguards the law asks of them.</p>],
+      ['Who else sees it', <p>Only Cloudflare, GitHub, Google, Dodo Payments and our email provider, for the reasons above, or an authority when the law requires it. They may process data in other countries, with the safeguards the law asks of them.</p>],
       ['How long we keep it', <p>We keep messages for up to two years after the last one, and purchase records for as long as tax law requires. After that we delete them.</p>],
       ['Your choices', <>
         <p>You can ask us for a copy of your personal data, or to correct or delete it, by writing to <Email />. You can also withdraw a permission you gave us. We’ll reply within 30 days. For payment details, you can also ask Dodo Payments directly.</p>
@@ -127,7 +128,7 @@ export default function Policies({ id }: { id: PolicyId }) {
       <section className="band"><div className="wrap policy">
         <div className="panel policy-short"><h2>In short</h2><p>{short}</p></div>
         {sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2>{body}</section>)}
-        <p className="policy-more">Also see: {(Object.keys(PAGES) as PolicyId[]).filter(x => x !== id).map((x, i) => <span key={x}>{i > 0 && ' and '}<a href={'#' + x}>{PAGES[x].title}</a></span>)}.</p>
+        <p className="policy-more">Also see: {(Object.keys(PAGES) as PolicyId[]).filter(x => x !== id).map((x, i) => <span key={x}>{i > 0 && ' and '}<a href={to(x + '/')}>{PAGES[x].title}</a></span>)}.</p>
       </div></section>
     </main>
   );

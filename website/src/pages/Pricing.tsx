@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import BuyButton from '../components/BuyButton';
 import { ON_SALE, type Period } from '../data/payments';
 import { FAQ, TIERS, TRIAL_DAYS, type Currency, type Tier } from '../data/site';
 import { CAN_BUY } from '../lib/checkout';
-import { inIndia } from '../lib/hooks';
+import { inIndia, useInBrowser } from '../lib/hooks';
+import { to } from '../lib/url';
 
 const PERIODS: Period[] = ['monthly', 'yearly'];
 
@@ -36,10 +37,8 @@ function PlanCard({ t, period, currency }: { t: Tier; period: Period; currency: 
 
 export default function Pricing() {
   const [period, setPeriod] = useState<Period>('monthly');
-  const currency: Currency = inIndia() ? 'INR' : 'USD';
+  const currency: Currency = useInBrowser() && inIndia() ? 'INR' : 'USD';
   const saves = TIERS.map(t => saving(t.prices[currency])).filter(Boolean), save = Math.max(...saves);
-  // #faq opens this page at the questions.
-  useEffect(() => { if (location.hash === '#faq') document.getElementById('faq')?.scrollIntoView(); }, []);
   return (
     <main>
       <section className="page-head band pricing-head"><div className="wrap">
@@ -55,14 +54,14 @@ export default function Pricing() {
       </div></section>
       <section className="band"><div className="wrap">
         <div className="plans">{TIERS.map(t => <PlanCard key={t.name} t={t} period={period} currency={currency} />)}</div>
-        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.{CAN_BUY && <> By buying a plan, you agree to the <a href="#terms">Terms of Service</a> and <a href="#refunds">refund policy</a>.</>}</p>
+        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.{CAN_BUY && <> By buying a plan, you agree to the <a href={to('terms/')}>Terms of Service</a> and <a href={to('refunds/')}>refund policy</a>.</>}</p>
         <div className="panel tracks">
           <b>Interview prep tracks</b>
           <p>Curated lists of problems for interview practice, ordered from warm-up to hard. Partners such as bootcamps can sponsor a track, and sponsored tracks are always labelled.</p>
         </div>
       </div></section>
       <section className="band tight-top" id="faq"><div className="wrap faq">
-        <div><h2>Questions, answered</h2><p className="muted">Something else on your mind? <a href="#contact">Ask us</a>.</p></div>
+        <div><h2>Questions, answered</h2><p className="muted">Something else on your mind? <a href={to('contact/')}>Ask us</a>.</p></div>
         <div>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div></section>
     </main>

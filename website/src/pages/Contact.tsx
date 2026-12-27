@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTACT, REPO, TAB_LABELS } from '../data/site';
-import { sendContact } from '../lib/contact';
+import { MAX_MESSAGE, MIN_MESSAGE, sendContact } from '../lib/contact';
+import { to } from '../lib/url';
 
 type Field = { id: string; label: string; required?: string; placeholder?: string; url?: boolean; options?: string[] };
 type Reason = { id: string; title: string; text: string; icon: JSX.Element; subject: string; heading: string; msgLabel: string; msgHint: string; fields: Field[]; tip?: JSX.Element };
@@ -28,7 +29,7 @@ const REASONS: Reason[] = [
       { id: 'what', label: 'Name', required: 'Tell us the problem or platform name.', placeholder: 'For example, Merge k Sorted Lists' },
       { id: 'link', label: 'Link', url: true, placeholder: 'https://' },
     ],
-    tip: <>Have the details, or a solution to share? <a href="#submit">Submit the problem</a> instead.</>,
+    tip: <>Have the details, or a solution to share? <a href={to('submit/')}>Submit the problem</a> instead.</>,
   },
   {
     id: 'partner', title: 'Partnership / sponsorship', text: 'Bootcamps, colleges, sponsors and tools.',
@@ -51,14 +52,14 @@ const REASONS: Reason[] = [
     id: 'other', title: 'Something else', text: 'Anything that does not fit the others.',
     icon: <><circle cx="12" cy="12" r="8.5" /><path d="M8.2 12v.1M12 12v.1M15.8 12v.1" /></>,
     subject: 'Hello', heading: 'How can we help?',
-    msgLabel: 'Message', msgHint: 'Write as much or as little as you like.', fields: [],
+    msgLabel: 'Message', msgHint: 'A sentence or two is plenty.', fields: [],
   },
 ];
 
 const QUICK = [
   { href: `${REPO}/issues`, title: 'GitHub issues', text: 'See known problems or open a new one.' },
-  { href: '#submit', title: 'Submit a problem', text: 'Send one in, with or without a solution.' },
-  { href: '#faq', title: 'FAQ', text: 'Quick answers about plans and the project.' },
+  { href: to('submit/'), title: 'Submit a problem', text: 'Send one in, with or without a solution.' },
+  { href: to('pricing/#faq'), title: 'FAQ', text: 'Quick answers about plans and the project.' },
 ];
 
 const Icon = ({ children }: { children: React.ReactNode }) => <span className="ichip line" aria-hidden="true"><svg viewBox="0 0 24 24">{children}</svg></span>;
@@ -98,7 +99,10 @@ export default function Contact() {
     }
     if (!v.name.trim()) errs.name = 'Add your name.';
     if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) errs.email = 'Add a valid email so we can reply.';
-    if (!v.msg.trim()) errs.msg = 'Write a short message.';
+    const length = v.msg.trim().length;
+    if (!length) errs.msg = 'Write a short message.';
+    else if (length < MIN_MESSAGE) errs.msg = `Add a little more detail: at least ${MIN_MESSAGE} characters.`;
+    else if (length > MAX_MESSAGE) errs.msg = `Keep it under ${MAX_MESSAGE} characters.`;
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setState('sending');
@@ -135,7 +139,7 @@ export default function Contact() {
             <div><dt>Subject</dt><dd>{(subject ?? '').trim() || suggested(reason)}</dd></div>
           </dl>
           {state === 'preview' && <p className="notice">This is a preview: the contact form is not connected yet, so nothing was sent. For now, <a href={`${REPO}/issues`}>open an issue on GitHub</a>.</p>}
-          <div className="cta-row"><a className="btn primary" href="#solutions">Browse solutions</a><button type="button" className="btn ghost" onClick={again}>Write another message</button></div>
+          <div className="cta-row"><a className="btn primary" href={to('#solutions')}>Browse solutions</a><button type="button" className="btn ghost" onClick={again}>Write another message</button></div>
         </div>
       </div></section>
     </main>

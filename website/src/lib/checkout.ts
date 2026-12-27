@@ -16,7 +16,7 @@ export const CAN_BUY = PREVIEW || (ON_SALE && POLICIES_READY && Object.values(ac
 export function checkoutUrl(plan: PaidPlan, period: Period, seats = 1): string | null {
   const id = account.products[plan][period];
   if (!isSet(id)) return null;
-  const q = new URLSearchParams({ quantity: String(seats), redirect_url: `${location.origin}${import.meta.env.BASE_URL}?checkout=done` });
+  const q = new URLSearchParams({ quantity: String(seats), redirect_url: `${location.origin}${import.meta.env.BASE_URL}thanks/?checkout=done` });
   // Dodo charges the rupee price when the billing country is India. The buyer can still change it there.
   if (inIndia()) q.set('country', 'IN');
   return `${HOST}/buy/${id}?${q}`;
@@ -40,6 +40,6 @@ export function readReturn() {
     result: /^(succeeded|active)$/.test(status) ? 'paid' : /^(failed|cancelled|expired)$/.test(status) ? 'failed' : 'pending',
     keys: (q.get('license_key') ?? '').split(',').map(k => k.trim()).filter(k => /^[\w-]{6,80}$/.test(k)),
   };
-  history.replaceState(null, '', `${location.pathname}#thanks`);
+  history.replaceState(null, '', location.pathname);
 }
 export const getReceipt = () => receipt;

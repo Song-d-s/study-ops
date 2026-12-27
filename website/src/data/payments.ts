@@ -12,10 +12,10 @@ type Account = { business: string; products: Record<PaidPlan, Record<Period, str
 // Dodo keeps separate products for test and live mode, so each has its own IDs. REPLACE marks a missing one.
 export const DODO: Record<'test' | 'live', Account> = {
   test: {
-    business: 'REPLACE_test_business',
+    business: 'bus_0Nussqz7LF90AHRaGPrxE',
     products: {
-      pro: { monthly: 'REPLACE_test_pro_monthly', yearly: 'REPLACE_test_pro_yearly' },
-      teams: { monthly: 'REPLACE_test_teams_monthly', yearly: 'REPLACE_test_teams_yearly' },
+      pro: { monthly: 'pdt_0Nustlc4RuZHBF4gtFpOd', yearly: 'pdt_0NutQN9gx65sEtLE9N9jN' },
+      teams: { monthly: 'pdt_0NutQgnkr0UWdgqHOeyQy', yearly: 'pdt_0NutR0SnBhWUUbI6PMJym' },
     },
   },
   live: {
