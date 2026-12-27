@@ -1,7 +1,7 @@
 import contact from '../data/contact.json';
 
-/** The Apps Script turns away shorter and longer ones too: scripts/contact-form.gs. */
-export const MIN_MESSAGE = 10, MAX_MESSAGE = 5000;
+/** The Apps Script checks these limits too: scripts/contact-form.gs. */
+export const MIN_MESSAGE = 10, MAX_MESSAGE = 5000, MIN_SECONDS = 3;
 
 export interface ContactMessage {
   reason: string;
@@ -10,6 +10,12 @@ export interface ContactMessage {
   email: string;
   message: string;
   details: Record<string, string>;
+  /** The address of the page it was sent from. */
+  page: string;
+  /** A field people can't see, so only a bot fills it in. */
+  trap: string;
+  /** How long the form was open. */
+  seconds: number;
 }
 
 /**

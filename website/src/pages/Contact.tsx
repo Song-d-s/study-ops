@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTACT, REPO, TAB_LABELS } from '../data/site';
-import { MAX_MESSAGE, MIN_MESSAGE, sendContact } from '../lib/contact';
+import { MAX_MESSAGE, MIN_MESSAGE, MIN_SECONDS, sendContact } from '../lib/contact';
 import { to } from '../lib/url';
 
 type Field = { id: string; label: string; required?: string; placeholder?: string; url?: boolean; options?: string[] };
@@ -63,7 +63,7 @@ const QUICK = [
 ];
 
 const Icon = ({ children }: { children: React.ReactNode }) => <span className="ichip line" aria-hidden="true"><svg viewBox="0 0 24 24">{children}</svg></span>;
-const EMPTY_FORM = { name: '', email: '', msg: '' };
+const EMPTY_FORM = { name: '', email: '', msg: '', trap: '' };
 
 // Pick a reason first; the subject and fields then follow that choice.
 export default function Contact() {
@@ -74,9 +74,11 @@ export default function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<'edit' | 'sending' | 'failed' | 'sent' | 'preview'>('edit');
   const form = useRef<HTMLFormElement>(null);
+  const opened = useRef(0);
   const doneTitle = useRef<HTMLHeadingElement>(null);
   const finished = state === 'sent' || state === 'preview';
 
+  useEffect(() => { opened.current = performance.now(); }, []);
   useEffect(() => { if (finished) { window.scrollTo(0, 0); doneTitle.current?.focus({ preventScroll: true }); } }, [finished]);
   useEffect(() => { if (Object.keys(errors).length) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); }, [errors]);
 
@@ -107,9 +109,13 @@ export default function Contact() {
     if (Object.keys(errs).length) return;
     setState('sending');
     try {
+      // Someone quicker than the spam check allows just waits a moment.
+      const open = () => (performance.now() - opened.current) / 1000;
+      if (open() < MIN_SECONDS) await new Promise(r => setTimeout(r, (MIN_SECONDS - open()) * 1000 + 50));
       const { sent } = await sendContact({
-        reason: reason.id, subject: (subject ?? '').trim() || suggested(reason), name: v.name.trim(), email: v.email.trim(), message: v.msg.trim(),
-        details: Object.fromEntries(reason.fields.map(f => [f.id, get(reason, f).trim()])),
+        reason: reason.title, subject: (subject ?? '').trim() || suggested(reason), name: v.name.trim(), email: v.email.trim(), message: v.msg.trim(),
+        details: Object.fromEntries(reason.fields.map(f => [f.label, get(reason, f).trim()])),
+        page: location.origin + location.pathname, trap: v.trap, seconds: Math.round(open() * 10) / 10,
       });
       setState(sent ? 'sent' : 'preview');
     } catch { setState('failed'); }
@@ -181,6 +187,7 @@ export default function Contact() {
                 {field('name', 'Your name', false, a => <input {...a} autoComplete="name" value={v.name} onChange={e => setV({ ...v, name: e.target.value })} />)}
                 {field('email', 'Email', false, a => <input {...a} type="email" autoComplete="email" value={v.email} onChange={e => setV({ ...v, email: e.target.value })} />)}
               </div>
+              <div className="sr" aria-hidden="true"><label>Leave this empty<input name="so-extra" tabIndex={-1} autoComplete="off" value={v.trap} onChange={e => setV({ ...v, trap: e.target.value })} /></label></div>
               <button type="submit" className="btn primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
               <p className="formnote" role="status">{state === 'failed' ? 'That did not go through. Your message is still here, so please try again.' : ''}</p>
             </form>
