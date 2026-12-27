@@ -21,6 +21,9 @@ function row(title: string, note: string, url?: string) {
 
 async function render() {
   await renderPast();
+  const noticed = await load('noticed');
+  $('noticed').hidden = !noticed;
+  if (noticed) $('noticed').textContent = `Last submission noticed: ${PLATFORMS.find(p => p.id === noticed.platform)?.name}, ${new Date(noticed.at).toLocaleTimeString()}. ${noticed.note}`;
   const [auth, repos, solved, setup, queue] = await Promise.all([load('auth'), load('repos'), load('solved'), load('setup'), waiting()]);
   const targets = PLATFORMS.filter(p => auth && repos[p.id]).map(p => `${p.name} also syncs to ${repos[p.id]}.`);
   $('state').textContent = [solved.length ? solvedSummary(solved) : 'Solve a problem and it will show up here.', ...targets].join('\n');
@@ -39,5 +42,6 @@ $('retry').addEventListener('click', event => {
   button.disabled = true;
   void chrome.runtime.sendMessage(message).finally(() => { button.disabled = false; });
 });
+$('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
 chrome.storage.onChanged.addListener(() => void render());
 void render();

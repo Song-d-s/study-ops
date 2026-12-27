@@ -92,7 +92,8 @@ test('CodeChef: a verdict code it does not know means keep waiting, as on its ow
       : url.includes('submission-code') ? { data: { code: 'x', language: { id: 1 } } }
         : url.includes('languages') ? { languages: [{ id: 1, extension: 'py' }] } : { problem_code: 'A1', problem_name: 'A One' })) as typeof fetch;
   const found = await codechef(1).resolve('7', new URL('https://www.codechef.com/api/ide/submit?solution_id=7'));
-  assert.equal(found?.slug, 'A1-a-one');
+  assert.ok(found && typeof found === 'object');
+  assert.equal(found.slug, 'A1-a-one');
 });
 
 const many = [1, 2, 3].map(n => submission({ id: String(n), number: n, slug: `p-${n}`, title: `P ${n}`, code: `code ${n}` }));

@@ -23,8 +23,8 @@ export interface Detector {
   id: PlatformId;
   /** The submission ID, if this request is the page asking for a verdict that should be synced. */
   match(request: URL, page: URL): string | null;
-  /** Waits for the verdict at the address the page used. Returns null when the submission was not accepted. */
-  resolve(id: string, request: URL): Promise<Submission | null>;
+  /** Waits for the verdict at the address the page used. Returns null, or the verdict in words, when the submission was not accepted. */
+  resolve(id: string, request: URL): Promise<Submission | string | null>;
 }
 
 export type SyncResult =
@@ -36,7 +36,7 @@ export type SyncResult =
   | { status: 'failed'; message: string };
 
 /** `import` brings in past solutions from every site, and `stop` ends that. */
-export type Message = { type: 'sync'; submission: Submission } | { type: 'retry' } | { type: 'import' } | { type: 'stop' };
+export type Message = { type: 'sync'; submission: Submission } | { type: 'retry' } | { type: 'noticed'; platform: PlatformId; note: string } | { type: 'import' } | { type: 'stop' };
 
 /** The background asks a coding site's own tab to make a request, so it is made with the user's sign-in there. */
 export type PageRequest = { type: 'ping' } | { type: 'fetch'; url: string; body?: string };

@@ -92,3 +92,4 @@ dd { margin: 0; color: var(--mute); overflow-wrap: anywhere; }
 @media (max-width: 520px) { .tiles { grid-template-columns: 1fr 1fr; } }
 #earlier { margin-top: 24px; }
 #past { margin-bottom: 12px; }
+#version { margin-left: auto; }

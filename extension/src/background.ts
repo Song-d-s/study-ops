@@ -11,6 +11,7 @@ chrome.runtime.onMessage.addListener((message: Message, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return;
   // These take a while, and the pages follow along in storage.
   if (message.type === 'import') return void importPast();
+  if (message.type === 'noticed') return void save('noticed', { platform: message.platform, note: message.note, at: Date.now() });
   if (message.type === 'stop') return void stopImport();
   const work = message.type === 'sync' ? sync(message.submission) : retry();
   work.then(reply, error => reply({ status: 'failed', message: `Not saved: ${error instanceof Error ? error.message : String(error)}` }));

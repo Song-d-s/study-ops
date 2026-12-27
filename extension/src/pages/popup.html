@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>study-ops sync</title><link rel="stylesheet" href="page.css"></head>
 <body class="popup">
 <main>
-  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1></header>
+  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1><small id="version" class="mute"></small></header>
   <p id="state"></p>
   <section>
     <h2>Solved before</h2>
@@ -11,6 +11,7 @@
     <ul id="past"></ul>
     <p><button id="refresh" type="button">Refresh</button></p>
   </section>
+  <p id="noticed" class="mute" hidden></p>
   <section id="waiting" hidden>
     <h2>Waiting for GitHub</h2>
     <ul id="queue"></ul>

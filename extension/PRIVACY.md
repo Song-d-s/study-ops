@@ -21,6 +21,7 @@ It makes these requests while you are signed in to the site, so your browser sen
 - the solutions above and when they were saved
 - your settings, such as which repository each site uses
 - how many problems each site says you have solved
+- which site your last submission was on, when, and whether it was saved
 - if you connect GitHub: your GitHub username and an access token, which lets the extension work without asking you to sign in each time
 
 This stays in the extension's own storage in this browser. It is not separately encrypted.

@@ -9,7 +9,7 @@ const EXTENSIONS: Record<string, string> = {
   python3: 'py', ruby: 'rb',
 };
 
-export interface Listed { submission_id: string; exec_status?: string | number; lang?: string }
+export interface Listed { submission_id: string; exec_status?: string | number; exec_status_text?: string; subtime?: string; lang?: string }
 export interface Detail { user_code?: string; language?: string }
 export interface Problem { slug: string; problem_name: string; difficulty?: string; tags?: { topic_tags?: string[] | null } | null }
 
@@ -22,22 +22,28 @@ export function gfg(pollMs = 4000): Detector {
   const known = new Map<string, Promise<Set<string> | null>>();
   let submits = 0;
 
-  async function newlyAccepted(slug: string): Promise<Listed | null> {
+  /** The new accepted submission, or its verdict in words. */
+  async function newlyAccepted(slug: string): Promise<Listed | string> {
     const before = await known.get(slug);
-    if (!before) throw new Error('Reload this page once, then submit again');
+    const from = Date.now() - 2 * 60_000;
+    // Without an earlier list to compare with, go by the time.
+    const isNew = (s: Listed) => before ? !before.has(s.submission_id) : submittedAt(s) > from;
     let judged = 0;
+    let verdict = '';
     // A rejected submission may look the same as one still being judged, so give it a few more looks.
     for (let attempt = 0; attempt < 20 && judged < 6; attempt++) {
       await sleep(pollMs);
-      const fresh = (await submissions(slug)).filter(s => !before.has(s.submission_id));
-      const accepted = fresh.find(s => String(s.exec_status) === '1');
+      const fresh = (await submissions(slug)).filter(isNew);
+      const accepted = fresh.find(isAccepted);
       if (accepted) {
-        before.add(accepted.submission_id);
+        before?.add(accepted.submission_id);
         return accepted;
       }
       if (fresh.length) judged++;
+      if (fresh[0]) verdict = `GeeksforGeeks says "${fresh[0].exec_status_text || `status ${fresh[0].exec_status}`}", so it was not saved.`;
     }
-    return null;
+    if (!verdict) throw new Error('GeeksforGeeks has not listed this submission. If it was accepted, open study-ops and choose Refresh.');
+    return verdict;
   }
 
   return {
@@ -58,7 +64,7 @@ export function gfg(pollMs = 4000): Detector {
     async resolve(_, request) {
       const slug = request.pathname.split('/')[4]!;
       const found = await newlyAccepted(slug);
-      if (!found) return null;
+      if (typeof found === 'string') return found;
       const [detail, problem] = await Promise.all([
         get<Detail & { results?: Detail }>(`problems/submissions/${encodeURIComponent(found.submission_id)}/`),
         get<{ results: Problem }>(`problems/${slug}/`),
@@ -67,6 +73,12 @@ export function gfg(pollMs = 4000): Detector {
     },
   };
 }
+
+/** GeeksforGeeks gives times in India's time zone, without saying so. */
+const submittedAt = ({ subtime }: Listed) => Date.parse(`${subtime?.replace(' ', 'T')}+05:30`) || 0;
+
+export const isAccepted = ({ exec_status, exec_status_text }: Listed) =>
+  String(exec_status) === '1' || /^(correct|accepted|problem solved)/i.test(exec_status_text ?? '');
 
 const submissions = async (slug: string) =>
   (await get<{ results?: { submissions?: Listed[] } }>(`problems/${slug}/submissions/user/`)).results?.submissions ?? [];

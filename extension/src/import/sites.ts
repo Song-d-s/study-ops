@@ -1,5 +1,5 @@
 import { read, type Details as ChefDetails, type Get } from '../platforms/codechef.ts';
-import { toSubmission as fromGfg, type Detail, type Listed, type Problem } from '../platforms/gfg.ts';
+import { isAccepted as isAcceptedGfg, toSubmission as fromGfg, type Detail, type Listed, type Problem } from '../platforms/gfg.ts';
 import { isAccepted, toSubmission as fromHackerRank, type Challenge, type Result } from '../platforms/hackerrank.ts';
 import { ACCEPTED, QUERY, toSubmission as fromLeetCode, type Details } from '../platforms/leetcode.ts';
 import type { PlatformId, Submission } from '../types.ts';
@@ -120,7 +120,7 @@ const gfg: Importer = {
 
   async read(site, { problem }) {
     const list = (await site.json<{ results?: { submissions?: Listed[] } }>(`${GFG}/${problem}/submissions/user/`))?.results?.submissions;
-    const accepted = list?.find(s => String(s.exec_status) === '1');
+    const accepted = list?.find(isAcceptedGfg);
     if (!accepted) throw new Error('GeeksforGeeks no longer lists the submission');
     const detail = await site.json<Detail & { results?: Detail }>(`${GFG}/submissions/${encodeURIComponent(accepted.submission_id)}/`);
     const about = await site.json<{ results: Problem }>(`${GFG}/${problem}/`);

@@ -22,17 +22,24 @@ function watch(detector: Detector) {
 }
 
 async function sync(detector: Detector, id: string, request: URL) {
+  const note = (text: string) => {
+    const message: Message = { type: 'noticed', platform: detector.id, note: text };
+    if (chrome.runtime?.id) void chrome.runtime.sendMessage(message).catch(() => {});
+  };
   try {
+    note('Waiting for the verdict.');
     const submission = await detector.resolve(id, request);
-    if (!submission) return;
+    if (!submission || typeof submission === 'string') return note(submission || 'Not accepted, so not saved.');
     // GitHub can take a few seconds, so say right away that it was noticed.
     toast('Accepted. Saving…', 'ok');
     const message: Message = { type: 'sync', submission };
     const result = (await chrome.runtime.sendMessage(message)) as SyncResult;
+    note('message' in result ? result.message : `${result.status === 'synced' ? 'Synced to' : 'Already in'} ${result.repo}`);
     if (result.status === 'synced') toast(`Synced to ${result.repo}`, 'ok', result.url);
     else if (result.status === 'duplicate') toast(`Already in ${result.repo}`, 'ok', result.url);
     else toast(result.message, result.status === 'saved' ? 'ok' : 'warn');
   } catch (error) {
+    note(`Not saved: ${error instanceof Error ? error.message : String(error)}`);
     // The extension was updated or reloaded while this tab stayed open.
     if (!chrome.runtime?.id) toast('study-ops was updated. Reload this page, then submit again to save it.', 'warn');
     else toast(`Not saved: ${error instanceof Error ? error.message : String(error)}`, 'warn');

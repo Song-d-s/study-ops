@@ -319,6 +319,7 @@ $('download').addEventListener('click', () => void load('solved').then(solved =>
   Object.assign(document.createElement('a'), { href, download: 'study-ops-solutions.json' }).click();
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
 }));
+$('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
 chrome.storage.onChanged.addListener(() => void render());
 
 $('allow').addEventListener('click', () => {
