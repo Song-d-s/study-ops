@@ -25,7 +25,7 @@ export default function BuyButton({ plan, period, price }: { plan: PaidPlan; per
       {url
         ? <a className={look} href={url}>{label}</a>
         : <button type="button" className={look} disabled={!valid} onClick={() => setMissing(true)}>{label}</button>}
-      {PREVIEW && <p className="buy-test" role="status">{missing && !url && valid ? `No test product ID yet for ${plan}, ${period}. Add it in src/data/payments.ts.` : 'Test checkout, only on this computer.'}</p>}
+      {PREVIEW && <p className="buy-test" role="status">{missing && !url && valid ? `No test product ID yet for ${plan}, ${period}. Add it in src/data/payments.ts.` : 'Test mode: use a Dodo test card. No real money moves.'}</p>}
     </div>
   );
 }

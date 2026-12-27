@@ -2,7 +2,7 @@ import { useState } from 'react';
 import BuyButton from '../components/BuyButton';
 import { ON_SALE, type Period } from '../data/payments';
 import { FAQ, TIERS, TRIAL_DAYS, type Currency, type Tier } from '../data/site';
-import { CAN_BUY } from '../lib/checkout';
+import { CAN_BUY, TEST_LINK } from '../lib/checkout';
 import { inIndia, useInBrowser } from '../lib/hooks';
 import { to } from '../lib/url';
 
@@ -11,7 +11,7 @@ const PERIODS: Period[] = ['monthly', 'yearly'];
 const money = (n: number, c: Currency) => new Intl.NumberFormat(c === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n);
 const saving = ({ month, year }: { month: number; year?: number }) => year ? Math.round((1 - year / (month * 12)) * 100) : 0;
 
-function PlanCard({ t, period, currency }: { t: Tier; period: Period; currency: Currency }) {
+function PlanCard({ t, period, currency, canBuy }: { t: Tier; period: Period; currency: Currency; canBuy: boolean }) {
   const price = t.prices[currency];
   const yearly = period === 'yearly' && !!price.year;
   const free = price.month === 0;
@@ -28,7 +28,7 @@ function PlanCard({ t, period, currency }: { t: Tier; period: Period; currency: 
       <ul className="checks">
         {t.items.map(i => <li key={i}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.3 3.3L15 7" /></svg>{i}</li>)}
       </ul>
-      {CAN_BUY && t.id !== 'free'
+      {canBuy && t.id !== 'free'
         ? <BuyButton plan={t.id} period={period} price={people => money((yearly ? price.year! : price.month) * people, currency)} />
         : <a className={'btn ' + (t.pick ? 'primary' : 'ghost')} href={t.cta.href}>{t.cta.label}</a>}
     </article>
@@ -37,7 +37,10 @@ function PlanCard({ t, period, currency }: { t: Tier; period: Period; currency: 
 
 export default function Pricing() {
   const [period, setPeriod] = useState<Period>('monthly');
-  const currency: Currency = useInBrowser() && inIndia() ? 'INR' : 'USD';
+  const inBrowser = useInBrowser();
+  const currency: Currency = inBrowser && inIndia() ? 'INR' : 'USD';
+  // A ?test-checkout address shows the buttons only once React has taken the built page over, so the two match.
+  const canBuy = CAN_BUY && (!TEST_LINK || inBrowser);
   const saves = TIERS.map(t => saving(t.prices[currency])).filter(Boolean), save = Math.max(...saves);
   return (
     <main>
@@ -53,8 +56,8 @@ export default function Pricing() {
         </fieldset>
       </div></section>
       <section className="band"><div className="wrap">
-        <div className="plans">{TIERS.map(t => <PlanCard key={t.name} t={t} period={period} currency={currency} />)}</div>
-        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.{CAN_BUY && <> By buying a plan, you agree to the <a href={to('terms/')}>Terms of Service</a> and <a href={to('refunds/')}>refund policy</a>.</>}</p>
+        <div className="plans">{TIERS.map(t => <PlanCard key={t.name} t={t} period={period} currency={currency} canBuy={canBuy} />)}</div>
+        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.{canBuy && <> By buying a plan, you agree to the <a href={to('terms/')}>Terms of Service</a> and <a href={to('refunds/')}>refund policy</a>.</>}</p>
         <div className="panel tracks">
           <b>Interview prep tracks</b>
           <p>Curated lists of problems for interview practice, ordered from warm-up to hard. Partners such as bootcamps can sponsor a track, and sponsored tracks are always labelled.</p>

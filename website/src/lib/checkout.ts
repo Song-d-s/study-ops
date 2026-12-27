@@ -8,7 +8,10 @@ const HOST = mode === 'live' ? 'https://checkout.dodopayments.com' : 'https://te
 const isSet = (id: string) => /^pdt_\w+$/.test(id);
 
 /** Test checkout, which only the dev server shows. */
-export const PREVIEW = !ON_SALE && import.meta.env.DEV;
+// While nothing is on sale, adding ?test-checkout to a page's address shows the test checkout on the published
+// site too, so the owner can make a test purchase there. Normal visitors see no change, and only test IDs are used.
+export const TEST_LINK = !ON_SALE && typeof location !== 'undefined' && new URLSearchParams(location.search).has('test-checkout');
+export const PREVIEW = !ON_SALE && (import.meta.env.DEV || TEST_LINK);
 // Selling needs the policies and every live ID, so a missing one leaves the "Ask about Pro" buttons rather than a broken checkout.
 export const CAN_BUY = PREVIEW || (ON_SALE && POLICIES_READY && Object.values(account.products).every(p => Object.values(p).every(isSet)));
 
@@ -16,7 +19,7 @@ export const CAN_BUY = PREVIEW || (ON_SALE && POLICIES_READY && Object.values(ac
 export function checkoutUrl(plan: PaidPlan, period: Period, seats = 1): string | null {
   const id = account.products[plan][period];
   if (!isSet(id)) return null;
-  const q = new URLSearchParams({ quantity: String(seats), redirect_url: `${location.origin}${import.meta.env.BASE_URL}thanks/?checkout=done` });
+  const q = new URLSearchParams({ quantity: String(seats), redirect_url: `${location.origin}${import.meta.env.BASE_URL}thanks/?${TEST_LINK ? 'test-checkout&' : ''}checkout=done` });
   // Dodo charges the rupee price when the billing country is India. The buyer can still change it there.
   if (inIndia()) q.set('country', 'IN');
   return `${HOST}/buy/${id}?${q}`;

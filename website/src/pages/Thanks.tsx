@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PORTAL, getReceipt } from '../lib/checkout';
+import { PORTAL, TEST_LINK, getReceipt } from '../lib/checkout';
 import { copyText, useInBrowser } from '../lib/hooks';
 import { to } from '../lib/url';
 
@@ -13,7 +13,9 @@ const TEXT = {
 // Where Dodo's checkout sends people back to.
 export default function Thanks() {
   // The built page has no receipt in it, so show one only once React has taken the page over.
-  const r = useInBrowser() ? getReceipt() : null;
+  const inBrowser = useInBrowser();
+  const r = inBrowser ? getReceipt() : null;
+  const portal = TEST_LINK && !inBrowser ? null : PORTAL; // the built page has no test portal link
   const [copied, setCopied] = useState(false);
   const [title, text] = TEXT[r?.result ?? 'none'];
   const keys = r?.result === 'paid' ? r.keys : [];
@@ -32,7 +34,7 @@ export default function Thanks() {
         )}
         <div className="cta-row">
           {r?.result === 'failed' ? <a className="btn primary" href={to('pricing/')}>Back to pricing</a> : <a className="btn primary" href={to('#solutions')}>Browse solutions</a>}
-          {PORTAL && <a className="btn ghost" href={PORTAL}>Manage or cancel your plan</a>}
+          {portal && <a className="btn ghost" href={portal}>Manage or cancel your plan</a>}
           <a className="btn ghost" href={to('contact/')}>Get help</a>
         </div>
       </div></section>

@@ -3,14 +3,13 @@ import { PROBLEMS } from '../data/problems';
 import { PLATFORMS } from '../data/site';
 import { TOPIC_PAGES, type Topic } from '../data/topics';
 import type { Platform, Problem } from '../data/types';
-import { CAN_BUY } from './checkout';
 import { BASE, platformPath, problemPath, topicPath } from './url';
 
 const VIEWS = ['downloads', 'pricing', 'contact', 'submit', 'thanks', 'terms', 'privacy', 'refunds'] as const;
-// The policy pages exist only once they are approved, and the page Dodo's checkout returns to only while plans
-// can be bought, so the published site has neither until then. The dev server shows both.
+// The policy pages exist only once they are approved, so the published site has none until then. The dev server
+// shows them. The page Dodo's checkout returns to (thanks/) is always there, so a test purchase can land on it.
 const SHOWN = (view: (typeof VIEWS)[number]) =>
-  view === 'thanks' ? CAN_BUY : view === 'terms' || view === 'privacy' || view === 'refunds' ? SHOW_POLICIES : true;
+  view === 'terms' || view === 'privacy' || view === 'refunds' ? SHOW_POLICIES : true;
 export type Route =
   | { view: 'home' }
   | { view: (typeof VIEWS)[number] }
