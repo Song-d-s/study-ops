@@ -11,7 +11,7 @@ npm run dev      # local dev server
 npm run build    # type-check and build to dist/
 ```
 
-The site is served from `/study-ops/` (from `src/data/live.json`), so the dev server runs at http://localhost:5173/study-ops/. Pushing to `main` deploys it to GitHub Pages.
+The site is served from `/` at the address in `src/data/live.json`, so the dev server runs at http://localhost:5173/. Cloudflare hosts it (`wrangler.jsonc`, `scripts/build-cloudflare.sh`). Pushing to `main` also deploys GitHub Pages, where `scripts/forward.mjs` turns every page of the old address into a forward to the same page on the new one. The JSON API and the desktop app's library files are still served from both.
 
 ## What's here
 

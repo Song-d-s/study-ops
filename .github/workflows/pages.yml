@@ -1,3 +1,5 @@
+# The site itself is on Cloudflare (wrangler.jsonc). GitHub Pages forwards the old address to it, page by page, and
+# still serves api/ and library/.
 name: Deploy website to GitHub Pages
 
 on:
@@ -38,6 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm run build
+      - run: node scripts/forward.mjs
       # The desktop app downloads this when someone checks for new solutions. Its date is the newest commit's,
       # because the checkout above has no history.
       - run: node ../desktop/scripts/library.mjs dist/library
