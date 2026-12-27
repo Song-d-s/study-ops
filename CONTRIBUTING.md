@@ -205,7 +205,7 @@ Please keep each pull request to one problem, or one small group of related prob
 ```bash
 cd website
 npm install
-npm run dev      # http://localhost:5173/study-ops/
+npm run dev      # http://localhost:5173/
 npm run build    # type-check and build
 ```
 

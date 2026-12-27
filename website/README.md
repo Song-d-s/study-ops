@@ -34,6 +34,6 @@ Every page has its own address (`/pricing/`, `/problems/leetcode/two-sum/`, `/to
 
 ## Not wired up yet
 
-- The contact form has no backend and says so when submitted.
+- The contact form posts to the Google Apps Script web app whose address is in `src/data/contact.json` (its code: `../scripts/contact-form.gs`). While that is empty, the form says nothing was sent.
 - Extension buttons show "Coming soon". So do the desktop downloads until a `desktop-v*` release is published; the Pages workflow then links to it. To see that state locally: `VITE_DESKTOP_RELEASE=desktop-v0.1.0 npm run dev`.
 - Prices, the contact email and social links are still to be decided.

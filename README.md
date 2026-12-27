@@ -97,7 +97,7 @@ npm install
 npm run dev
 ```
 
-**3. Open <http://localhost:5173/study-ops/>.** Keep the `/study-ops/` at the end, because the live site uses the same path. Edits to the site show up as you save.
+**3. Open <http://localhost:5173/>.** Edits to the site show up as you save.
 
 ### Commands
 
@@ -113,7 +113,6 @@ Run these inside `website/`:
 
 ### If something goes wrong
 
-- **The page is blank or not found:** check that the address ends in `/study-ops/`.
 - **Port 5173 is busy:** Vite picks the next free port. Use the address it prints.
 - **"Problems in solutions/" appears:** a problem's `README.md` has a mistake in its details block. The message names the folder and what to fix.
 
