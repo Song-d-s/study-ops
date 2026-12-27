@@ -762,7 +762,7 @@ main.problem-page { padding-top: calc(var(--header-h) + 16px); }
 .dl-help summary { cursor: pointer; font-weight: 600; width: fit-content; padding: 10px 0; }
 .dl-help p { margin: 2px 0 0; color: var(--mute); max-width: 44em; }
 .dl-help b { color: var(--ink); }
-.dl-help ul { margin: 8px 0; padding-left: 1.2em; max-width: 44em; color: var(--mute); display: grid; gap: 6px; }
+.dl-help ul, .dl-help ol { margin: 8px 0; padding-left: 1.2em; max-width: 44em; color: var(--mute); display: grid; gap: 6px; }
 .dl-help li::marker { color: var(--primary); }
 
 .dl-ext { background: var(--surface); border-block: 1px solid var(--line); }
