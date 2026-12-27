@@ -31,7 +31,7 @@ Each new upload needs a higher `version` in `package.json`.
 
 **Firefox.** Free, with a Mozilla account.
 - [ ] Try all four sites in Firefox 140 or later first. So far the add-on has only been checked with Mozilla's lint.
-- [ ] Decide on the data prompt. The manifest marks both kinds of data as required, so Firefox tells people at install that they are collected, though nothing leaves the browser until they connect GitHub. Making them optional, and asking when they connect, would match the listing. That needs a small code change.
+- The manifest marks both kinds of data as optional, so Firefox asks when someone connects GitHub, not at install. Turning them off in the add-on's settings signs them out of GitHub.
 - The add-on ID, `study-ops-sync@ops-universe-hq`, is permanent after the first upload.
 - Say yes when asked whether the code is bundled, and attach the source ZIP.
 

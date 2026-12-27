@@ -1,3 +1,4 @@
+import { askToShare } from '../consent.ts';
 import { GitHubError, type Repo } from '../github/api.ts';
 import { connectWithToken, currentToken, finishDeviceFlow, startDeviceFlow } from '../github/auth.ts';
 import { createRepo, listRepos, newRepoUrl } from '../github/repos.ts';
@@ -112,7 +113,9 @@ async function refresh() {
     const line = $('repos-status');
     try {
       if (!repos.length) status(line, 'Loading your repositories…');
-      const access = await listRepos(auth.kind, (await currentToken(GITHUB_CLIENT_ID))!);
+      const token = await currentToken(GITHUB_CLIENT_ID);
+      if (!token) return await render(); // Signed out in the meantime.
+      const access = await listRepos(auth.kind, token);
       ({ repos, installed } = access);
       $('missing').hidden = !access.manageUrl;
       if (access.manageUrl) $<HTMLAnchorElement>('manage').href = access.manageUrl;
@@ -131,6 +134,11 @@ async function signedIn() {
   await syncWaiting();
 }
 
+/** Asks only for what is missing: Firefox's consent to send data, or access that was taken away. */
+async function allow(origins: string[]) {
+  if (!(await askToShare(origins))) throw new Error('Allow this in the browser\'s message to connect GitHub.');
+}
+
 /**
  * The browser only lets study-ops talk to GitHub's sign-in address if the loaded version asked for it.
  * After an update, this page can be newer than the loaded version. Reloading the extension brings them in line.
@@ -142,8 +150,7 @@ async function allowGitHub() {
     chrome.runtime.reload();
     return new Promise<never>(() => {}); // The reload closes this page.
   }
-  // Asks only if access was taken away. This has to stay the first thing a click does.
-  if (!(await chrome.permissions.request({ origins }))) throw new Error('Allow access to github.com to sign in.');
+  await allow(origins);
 }
 
 /** Google sign-in happens on GitHub's own page, so both buttons lead to the same GitHub account and permissions. */
@@ -179,6 +186,7 @@ $('sign-in-google').addEventListener('click', event => signIn(event.currentTarge
 $('token-form').addEventListener('submit', event => {
   event.preventDefault();
   void busy((event as SubmitEvent).submitter as HTMLButtonElement, authStatus, async () => {
+    await allow(['https://api.github.com/*']);
     status(authStatus, 'Checking the token…');
     await connectWithToken($<HTMLInputElement>('token').value.trim());
     $<HTMLInputElement>('token').value = '';
@@ -230,7 +238,9 @@ function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLA
       const wanted = input.value.trim().replace(/[^A-Za-z0-9._-]+/g, '-');
       status(line, 'Creating…');
       try {
-        const made = await createRepo((await currentToken(GITHUB_CLIENT_ID))!, wanted, isPrivate.checked);
+        const token = await currentToken(GITHUB_CLIENT_ID);
+        if (!token) throw new Error('Connect GitHub again first.');
+        const made = await createRepo(token, wanted, isPrivate.checked);
         repos = [...repos, made];
         await choose(made);
       } catch (error) {

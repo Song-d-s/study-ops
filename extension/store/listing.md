@@ -7,7 +7,7 @@ Copy these into each store. The text is the same everywhere unless a store is na
 | Name | study-ops sync |
 | Language | English |
 | Category | Chrome: Education. Firefox: Other. Edge: Developer tools. Pick the closest if a store's list differs |
-| Website | https://ops-universe-hq.github.io/study-ops/ |
+| Website | https://study-ops.ankit-parekh.dev/ |
 | Support | https://github.com/ops-universe-hq/study-ops/issues |
 | Privacy policy | https://github.com/ops-universe-hq/study-ops/blob/main/extension/PRIVACY.md |
 | Price | Free |
@@ -85,7 +85,7 @@ All are in [images](images). `npm run store:images` draws them again from the cu
 | Chrome: data collected | Tick **Authentication information** (GitHub token) and **Website content** (the user's code and the problem's details). Leave the rest unticked |
 | Chrome: the three certifications | All true: data is not sold, not used for unrelated purposes, and not used for credit decisions |
 | Edge: personal information | Yes, with the privacy policy link. A GitHub username and token are kept if the user connects |
-| Firefox | Read from the manifest: `authenticationInfo` and `websiteContent` |
+| Firefox | Read from the manifest: none required, `authenticationInfo` and `websiteContent` optional. Firefox asks when the user connects GitHub |
 
 ## Notes for reviewers
 

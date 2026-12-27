@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
-import { manifest } from './manifest.mjs';
+import { manifest, SHARED_DATA } from './manifest.mjs';
 
 process.chdir(new URL('..', import.meta.url).pathname);
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
@@ -22,7 +22,7 @@ for (const browser of ['chrome', 'firefox']) {
     bundle: true,
     format: 'iife',
     target: browser === 'chrome' ? 'chrome123' : 'firefox140',
-    define: { GITHUB_CLIENT_ID: JSON.stringify(clientId), GITHUB_APP_SLUG: JSON.stringify(slug) },
+    define: { GITHUB_CLIENT_ID: JSON.stringify(clientId), GITHUB_APP_SLUG: JSON.stringify(slug), CONSENT: JSON.stringify(browser === 'firefox' ? SHARED_DATA : []) },
     logLevel: 'warning',
   });
   await cp('public', out, { recursive: true });

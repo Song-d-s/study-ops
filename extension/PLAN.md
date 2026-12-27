@@ -83,6 +83,6 @@ The same rules as `publish-solution` in leetcode-ops:
 
 1. LeetCode, HackerRank, GeeksforGeeks and CodeChef. Built.
 2. Codeforces.
-3. Make Chrome and Firefox solid: make Firefox's data consent optional, since nothing leaves the browser unless GitHub is connected, run every platform in Firefox, and try all five on real accounts in both.
+3. Make Chrome and Firefox solid: run every platform in Firefox, and try all five on real accounts in both.
 4. Register the GitHub App, then submit to the Chrome Web Store, Firefox Add-ons and Edge Add-ons.
 5. Safari.

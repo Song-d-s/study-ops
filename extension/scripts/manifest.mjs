@@ -3,6 +3,9 @@ const SITES = [...WHOLE, 'https://www.geeksforgeeks.org/*'];
 // Most of geeksforgeeks.org is articles, so the script only runs where problems are.
 const PAGES = [...WHOLE, 'https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'];
 
+/** What goes to GitHub, and nowhere else, once someone connects it. Firefox asks about these then, not at install. */
+export const SHARED_DATA = ['authenticationInfo', 'websiteContent'];
+
 /** The manifest for one browser. Everything outside the two browser blocks is shared. */
 export function manifest(browser, { version, clientId }) {
   const shared = {
@@ -34,8 +37,7 @@ export function manifest(browser, { version, clientId }) {
         // Permanent once the add-on is published.
         id: 'study-ops-sync@ops-universe-hq',
         strict_min_version: '140.0',
-        // The solution code and the GitHub token are sent to GitHub, and nowhere else.
-        data_collection_permissions: { required: ['authenticationInfo', 'websiteContent'] },
+        data_collection_permissions: { required: ['none'], optional: SHARED_DATA },
       },
     },
   };

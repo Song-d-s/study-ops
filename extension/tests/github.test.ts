@@ -9,6 +9,7 @@ import { FakeGitHub } from './fake-github.ts';
 import { submission, useFakeGitHub, useFakeStorage } from './helpers.ts';
 
 (globalThis as any).GITHUB_CLIENT_ID = 'client';
+(globalThis as any).CONSENT = [];
 const ready = (hub: FakeGitHub) => ({ auth: { kind: 'token', login: 'octo', token: hub.token }, repos: { leetcode: hub.repo } });
 
 test('adds the code and README in one commit and keeps every other file', async () => {
@@ -154,4 +155,13 @@ test('an expiring app token is renewed once, even when asked for twice', async (
   globalThis.fetch = (async () => Response.json({ access_token: `ghu_${++renewals}`, refresh_token: 'ghr_2', expires_in: 28800 })) as typeof fetch;
   useFakeStorage({ auth: { kind: 'app', login: 'octo', token: 'old', refreshToken: 'ghr_1', expiresAt: Date.now() } });
   assert.deepEqual(await Promise.all([currentToken('client'), currentToken('client')]), ['ghu_1', 'ghu_1']);
+});
+
+test('taking back consent in Firefox signs out, so nothing more is sent', async () => {
+  const data = useFakeStorage({ auth: { kind: 'token', login: 'octo', token: 'old' } });
+  (globalThis as any).CONSENT = ['websiteContent'];
+  (globalThis as any).chrome.permissions = { contains: async (p: any) => !p.data_collection };
+  assert.equal(await currentToken('client'), null);
+  assert.equal(data.auth, null);
+  (globalThis as any).CONSENT = [];
 });
