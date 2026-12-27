@@ -23,7 +23,8 @@ export function checkoutUrl(plan: PaidPlan, period: Period, seats = 1): string |
 }
 
 /** Where customers change their card or cancel. They sign in with a link sent to their email. */
-export const PORTAL = /^bus_\w+$/.test(account.business)
+// Only while plans are on sale, or on the dev server, so the published pages never link to the test portal.
+export const PORTAL = (ON_SALE || PREVIEW) && /^bus_\w+$/.test(account.business)
   ? `https://${mode === 'live' ? '' : 'test.'}customer.dodopayments.com/login/${account.business}` : null;
 
 export type Receipt = { result: 'paid' | 'pending' | 'failed'; keys: string[] };
