@@ -1,5 +1,6 @@
 import { ON_SALE, type PaidPlan } from './payments';
 import { PROBLEMS } from './problems';
+import releases from './releases.json';
 import { to } from '../lib/url';
 import type { Lang, Origin, Platform, PlatformId } from './types';
 
@@ -28,22 +29,29 @@ export const ORIGINS: Record<Origin, string> = {
 };
 export const TIME = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²) or more'];
 
-export const BROWSERS: { id: 'chrome' | 'firefox' | 'edge' | 'safari'; name: string; text: string }[] = [
-  { id: 'chrome', name: 'Chrome', text: 'From the Chrome Web Store. Also for other Chromium browsers.' },
+// The newest release of each app, kept up to date by .github/workflows/downloads-page.yml. Null before the first one.
+const { desktop: RELEASE, extension: EXT_RELEASE } = releases as { desktop: string | null; extension: string | null };
+const releasePage = (tag: string | null) => `${REPO}/releases/tag/${tag}`;
+const asset = (tag: string | null, file: string) => `${REPO}/releases/download/${tag}/${file}`;
+export const EXT_VERSION = EXT_RELEASE?.replace('extension-v', '');
+export const EXT_RELEASE_PAGE = releasePage(EXT_RELEASE);
+export const extDownload = (file: string) => asset(EXT_RELEASE, file);
+// A browser with a `zip` can keep an extension installed from a file. Firefox and Safari only take one from their stores.
+export const BROWSERS: { id: 'chrome' | 'firefox' | 'edge' | 'safari'; name: string; text: string; zip?: string }[] = [
+  { id: 'chrome', name: 'Chrome', text: 'From the Chrome Web Store. Also for other Chromium browsers.', zip: 'study-ops-sync-chrome.zip' },
   { id: 'firefox', name: 'Firefox', text: 'From Firefox Add-ons, on macOS, Windows and Linux.' },
-  { id: 'edge', name: 'Edge', text: 'From the Edge Add-ons store, on macOS and Windows.' },
+  { id: 'edge', name: 'Edge', text: 'From the Edge Add-ons store, on macOS and Windows.', zip: 'study-ops-sync-edge.zip' },
   { id: 'safari', name: 'Safari', text: 'From the App Store, on a Mac. Planned after the other three.' },
 ];
 export const SYNC_STEPS = [
-  'Connect your GitHub account and pick the repository to sync to.',
-  'Solve problems on LeetCode, GeeksforGeeks, HackerRank, Codeforces or CodeChef as you normally do.',
-  'Each accepted submission is committed to your repository, one folder per problem with your code and a link back to the problem.',
+  'Connect your GitHub account and pick the repository to sync to. Or keep everything in your browser, with no account.',
+  'Solve problems on LeetCode, GeeksforGeeks, HackerRank or CodeChef as you normally do. What you solved before is brought in too.',
+  'Each accepted submission is committed to your repository, one folder per problem under its site, with your code and a link back to the problem.',
 ];
-// The newest desktop release, or undefined before the first one. File names are set by .github/workflows/desktop-release.yml.
-const RELEASE = import.meta.env.VITE_DESKTOP_RELEASE || undefined;
+// File names are set by .github/workflows/desktop-release.yml.
 export const APP_VERSION = RELEASE?.replace('desktop-v', '');
-export const RELEASE_PAGE = `${REPO}/releases/tag/${RELEASE}`;
-export const download = (asset: string) => `${REPO}/releases/download/${RELEASE}/${asset}`;
+export const RELEASE_PAGE = releasePage(RELEASE);
+export const download = (file: string) => asset(RELEASE, file);
 // Matches the build table in the desktop app's PLAN.md.
 export const SYSTEMS: { id: 'mac' | 'windows'; name: string; needs: string; builds: { id: string; name: string; note: string; file: string; asset: string }[] }[] = [
   { id: 'mac', name: 'macOS', needs: 'Two builds, so each download stays small.', builds: [

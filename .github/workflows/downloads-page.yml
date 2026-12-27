@@ -1,19 +1,39 @@
 name: Update the Downloads page
 
-# Publishing, changing or removing a desktop release rebuilds the website, so its links always match.
+# Publishing, changing or removing a release puts the newest versions in website/src/data/releases.json on main.
+# Cloudflare builds the website from that commit, so its download links always match.
 on:
   release:
     types: [released, unpublished, deleted]
+  workflow_dispatch:
 
 permissions:
   actions: write
+  contents: write
+
+concurrency:
+  group: downloads-page
 
 jobs:
-  rebuild:
-    if: startsWith(github.event.release.tag_name, 'desktop-v')
+  update:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      # From main: only main may deploy the site, and the release's own commit can be older.
+      # From main: the release's own commit can be older.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" | node scripts/releases.mjs
+      - name: Commit the change to main
+        run: |
+          if git diff --quiet; then echo "Already up to date."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Link the newest releases from the Downloads page"
+          git push origin main
+      # A push made with this token starts no other workflow, and the desktop app reads its updates from there.
       - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
-        env:
-          GH_TOKEN: ${{ github.token }}

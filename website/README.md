@@ -36,5 +36,5 @@ Every page has its own address (`/pricing/`, `/problems/leetcode/two-sum/`, `/to
 
 - Payments are built but switched off. See [docs/PAYMENTS.md](../docs/PAYMENTS.md).
 - The contact form posts to the Google Apps Script web app whose address is in `src/data/contact.json` (its code: `../scripts/contact-form.gs`). While that is empty, the form says nothing was sent.
-- Extension buttons show "Coming soon". So do the desktop downloads until a `desktop-v*` release is published; the Pages workflow then links to it. To see that state locally: `VITE_DESKTOP_RELEASE=desktop-v0.1.0 npm run dev`.
+- Downloads show "Coming soon" until a `desktop-v*` or `extension-v*` release is published on GitHub. Publishing one runs `.github/workflows/downloads-page.yml`, which puts its tag in `src/data/releases.json` on `main`, and the site is built from that. To see that state locally, put a tag such as `desktop-v0.1.0` in that file.
 - Prices, the contact email and social links are still to be decided.
