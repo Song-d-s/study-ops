@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ops-universe-hq.github.io/study-ops/">
+  <a href="https://study-ops.ankit-parekh.dev/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
       <img src="docs/images/banner-light.png" alt="study-ops: worked solutions for coding problems, free and open source" width="100%">
@@ -15,7 +15,7 @@
 </p>
 
 <h3 align="center">
-  <a href="https://ops-universe-hq.github.io/study-ops/">Open the live site</a>
+  <a href="https://study-ops.ankit-parekh.dev/">Open the live site</a>
   &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
   &nbsp;·&nbsp;
@@ -57,7 +57,7 @@ In development for macOS and Windows.
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
 
 > [!NOTE]
-> The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://ops-universe-hq.github.io/study-ops/problems/leetcode/longest-substring-without-repeating-characters/) has a full walkthrough. Adding one is a great first contribution.
+> The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://study-ops.ankit-parekh.dev/problems/leetcode/longest-substring-without-repeating-characters/) has a full walkthrough. Adding one is a great first contribution.
 
 ## Features
 
@@ -72,7 +72,7 @@ In development for macOS and Windows.
 
 | | What | Status |
 | --- | --- | --- |
-| 🌐 | **Website:** browse, filter and read solutions | [Live](https://ops-universe-hq.github.io/study-ops/) |
+| 🌐 | **Website:** browse, filter and read solutions | [Live](https://study-ops.ankit-parekh.dev/) |
 | 🔄 | **Sync extension for Chrome, Firefox, Edge and Safari:** commits your accepted submissions to your own GitHub repository | Planned |
 | 💻 | **Desktop app:** the library offline on macOS and Windows, built with Tauri | Planned |
 | 🤖 | **AI assistant:** worked solutions to learn from, using your own API key (BYOK) and choice of model. It never submits answers for you | Planned |
@@ -117,7 +117,7 @@ Run these inside `website/`:
 - **Port 5173 is busy:** Vite picks the next free port. Use the address it prints.
 - **"Problems in solutions/" appears:** a problem's `README.md` has a mistake in its details block. The message names the folder and what to fix.
 
-Changes to `website/` or `solutions/` deploy to the [live site](https://ops-universe-hq.github.io/study-ops/) when they reach `main`.
+Changes to `website/` or `solutions/` deploy to the [live site](https://study-ops.ankit-parekh.dev/) when they reach `main`.
 
 ## Repository structure
 
@@ -170,7 +170,7 @@ New problems, solutions in another language, clearer explanations and site fixes
 2. A maintainer reviews it and adds it as Wanted.
 3. Someone adds a solution through a pull request.
 
-The site's [Submit your problem](https://ops-universe-hq.github.io/study-ops/submit/) form is a preview and doesn't send anything yet. For now, please use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
+The site's [Submit your problem](https://study-ops.ankit-parekh.dev/submit/) form is a preview and doesn't send anything yet. For now, please use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
 
 ## Not affiliated
 

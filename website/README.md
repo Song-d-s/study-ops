@@ -11,7 +11,7 @@ npm run dev      # local dev server
 npm run build    # type-check and build to dist/
 ```
 
-The site is served from `/study-ops/` (from `src/data/live.json`), so the dev server runs at http://localhost:5173/study-ops/. Pushing to `main` deploys it to GitHub Pages.
+The dev server runs at http://localhost:5173/. The site is served by Cloudflare at https://study-ops.ankit-parekh.dev/ (`wrangler.jsonc`). Pushing to `main` also deploys to GitHub Pages, where `scripts/forward.mjs` makes every page of the old address forward to the same page there. The JSON in `api/` and `library/` is still served from the old address.
 
 ## What's here
 
@@ -28,7 +28,7 @@ The site is served from `/study-ops/` (from `src/data/live.json`), so the dev se
 Every page has its own address (`/pricing/`, `/problems/leetcode/two-sum/`, `/topics/sliding-window/`), listed in `src/lib/routes.ts`. `npm run build` ends with `scripts/prerender.mjs`, which writes each one to `dist/` as finished HTML, plus `404.html` and `sitemap.xml`. React then takes the page over, so the first render must not depend on the visitor's device: use `useInBrowser()` for that.
 
 - Titles, descriptions and which pages search engines may list are in `src/lib/seo.ts`. A problem is listed once it has a summary or an approach; the rest are `noindex` until someone writes one.
-- `src/data/live.json` holds the site's address. A custom domain is changed there.
+- `src/data/live.json` holds the site's address.
 - Old addresses (`#pricing`, `#p-leetcode-two-sum`) are sent on by the script at the top of `index.html`.
 - `npm run preview` serves the built pages. `npm run dev` renders in the browser only.
 
