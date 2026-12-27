@@ -98,6 +98,9 @@ jobs:
           node desktop/scripts/sign-updates.mjs installers "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
       - run: sha256sum -- * > SHA256SUMS.txt
         working-directory: installers
-      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "study-ops for desktop ${GITHUB_REF_NAME#desktop-v}" --notes-file desktop/RELEASE_NOTES.md installers/*
+      # The same format as the browser extension's releases.
+      - run: |
+          node scripts/release-notes.mjs desktop "$GITHUB_REF_NAME" > NOTES.md
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "study-ops desktop app ${GITHUB_REF_NAME#desktop-v}" --notes-file NOTES.md installers/*
         env:
           GH_TOKEN: ${{ github.token }}
