@@ -1,0 +1,13 @@
+# Changelog
+
+What changed in each version of the browser extension. A release on GitHub and the website show its version's part, so every release needs one: an opening sentence, then a list.
+
+## 0.1.4
+
+The first public release.
+
+- **Saves accepted solutions by itself** on LeetCode, HackerRank, GeeksforGeeks and CodeChef. Contest submissions are left alone.
+- **Works without an account.** Solutions stay in your browser, and you can download them all.
+- **Syncs to your own GitHub repository** if you want that. Each site gets its own folder, so all of them can share one repository. Files already there are never changed.
+- **Brings in what you solved before**, with a progress bar for each site. Stop one site or all of them, and refresh to carry on.
+- **Shows what it saved**: the problem, difficulty, language, topics and where the solution went.

@@ -1,7 +1,7 @@
 import type { Detector, Submission } from '../types.ts';
 
 const ORIGIN = 'https://leetcode.com';
-const ACCEPTED = 10;
+export const ACCEPTED = 10;
 
 /** LeetCode's language names, from its `languageList` query. */
 const EXTENSIONS: Record<string, string> = {
@@ -11,7 +11,7 @@ const EXTENSIONS: Record<string, string> = {
   typescript: 'ts',
 };
 
-const QUERY = `query studyOpsSubmission($id: ID!) {
+export const QUERY = `query studyOpsSubmission($id: ID!) {
   submissionDetails(submissionIdV2: $id) {
     code
     statusCode
@@ -20,7 +20,7 @@ const QUERY = `query studyOpsSubmission($id: ID!) {
   }
 }`;
 
-interface Details {
+export interface Details {
   code: string;
   statusCode: number;
   lang: { name: string };

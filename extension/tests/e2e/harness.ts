@@ -14,7 +14,7 @@ export const EXTENSION = new URL('../../.test-build/chrome', import.meta.url).pa
 export interface Reply { status: number; type?: string; cookies?: string[]; headers?: Record<string, string>; body: string }
 export type Site = (method: string, path: string, headers: IncomingHttpHeaders, body: any) => Reply;
 export const json = (value: unknown, status = 200): Reply => ({ status, body: JSON.stringify(value) });
-export const toast = (page: Page) => page.locator('study-ops-toast div');
+export const toast = (page: Page) => page.locator('study-ops-toast [role=status]');
 
 /** Waits for a sync message. macOS runs the extension's background worker at low priority, so on a busy Mac a sync can take over 30 seconds. */
 export async function synced(page: Page, text: string) {
@@ -78,6 +78,8 @@ export async function launch(hosts: string[], site: Site, hub: FakeGitHub, exten
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
   context.setDefaultTimeout(30_000);
+  // Setup opens after installing, and Chrome may put it in a tab a test has just opened.
+  for (let i = 0; i < 100 && !context.pages().some(p => p.url().endsWith('/options.html')); i++) await new Promise(r => setTimeout(r, 100));
   return {
     extension: `chrome-extension://${new URL(worker.url()).host}`,
     pages: () => context.pages(),

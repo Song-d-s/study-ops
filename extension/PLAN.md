@@ -31,7 +31,7 @@ One source tree and one manifest, with a small per-browser difference applied at
 | Extra keys | none | Add-on ID and `data_collection_permissions`, both required by Firefox Add-ons |
 | Site access | Granted at install | Can be withdrawn, so the settings page checks and asks again |
 
-Permissions: `storage` and `unlimitedStorage` (the browser may hold the only copy), plus access to the platform's site and `api.github.com`.
+Permissions: `storage` and `unlimitedStorage` (the browser may hold the only copy), `scripting` (to cover tabs that were already open), plus access to the platform's site and `api.github.com`.
 
 ## GitHub auth
 
@@ -55,20 +55,36 @@ Each detector implements two functions: `match(request, page)` spots the verdict
 | CodeChef | `/api/ide/submit?solution_id=<id>`, then `submission-details` and `submission-code` | Built |
 | Codeforces | The public `user.status` API after a submit; source has to come from the submission page | To confirm, the least direct of the five |
 
-Contest submissions are not synced on any platform, so a public repository can't leak answers during a live contest. Codeforces needs the same rule.
+## Past solutions
+
+The background asks each site which problems are solved, and reads the newest accepted solution to each one that isn't saved. The requests are made by the content script in one of the site's tabs, because only the page has the user's sign-in. `src/import/` holds this.
+
+| Platform | List of solved problems | Left out |
+| --- | --- | --- |
+| LeetCode | GraphQL `userProgressQuestionList`, then `questionSubmissionList` and `submissionDetails` for each | Submissions from the last two hours, which may be from a contest |
+| HackerRank | `/rest/contests/master/submissions/` | Contests, including ProjectEuler+ |
+| GeeksforGeeks | `problems/?status=solved`, plus the IDs in `problems/user/solved/` | Contests |
+| CodeChef | The `recent/user` table, by username | Contest answers from the last 14 days, and submissions CodeChef gives no link to |
+
+Past solutions go to GitHub up to 40 to a commit, because one commit each would run into GitHub's hourly limit. New ones always go first.
+
+Contest submissions are not synced as they are made on any platform, so a public repository can't leak answers during a live contest. Codeforces needs the same rule.
 
 ## Repository layout
 
-The same rules as `publish-solution` in leetcode-ops:
+Each site has its own folder, so several can share a repository:
 
 | Platform | Folder |
 | --- | --- |
-| LeetCode | `Solutions/0001-two-sum/` |
-| GeeksforGeeks | `<Topic>/<slug>/`, without the ID that ends most slugs, under the first of the problem's topics that already has a folder |
-| HackerRank | `<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
+| LeetCode | `LeetCode/0001-two-sum/` |
+| GeeksforGeeks | `GeeksforGeeks/<Topic>/<slug>/`, without the ID that ends most slugs, under the first of the problem's topics that already has a folder |
+| HackerRank | `HackerRank/<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
 | Codeforces | To decide, for example `<contest>/<index>-<slug>/` |
-| CodeChef | `Solutions/FLOW001-add-two-numbers/` |
+| CodeChef | `CodeChef/FLOW001-add-two-numbers/` |
 
+- A repository named after one site that already has solutions at the top, such as leetcode-ops, keeps that layout as long as no other site uses it. There, LeetCode and CodeChef problems go in `Solutions/` and the others at the top, as `publish-solution` does.
+- Files already in a repository are never moved.
+- Choosing another repository sends everything saved for that site to it.
 - Files are `<folder>_1.py`, `<folder>_2.cpp` and so on. An unnumbered file counts as 1.
 - Code that is already in the folder in the same language is skipped.
 - An existing README is never changed. A new one has the title, difficulty, topics and a link. It leaves out the problem statement, following "What not to do" in the [launch plan](../docs/LAUNCH_AND_GROWTH.md).
@@ -83,6 +99,6 @@ The same rules as `publish-solution` in leetcode-ops:
 
 1. LeetCode, HackerRank, GeeksforGeeks and CodeChef. Built.
 2. Codeforces.
-3. Make Chrome and Firefox solid: make Firefox's data consent optional, since nothing leaves the browser unless GitHub is connected, run every platform in Firefox, and try all five on real accounts in both.
+3. Make Chrome and Firefox solid: run every platform in Firefox, and try all five on real accounts in both.
 4. Register the GitHub App, then submit to the Chrome Web Store, Firefox Add-ons and Edge Add-ons.
 5. Safari.

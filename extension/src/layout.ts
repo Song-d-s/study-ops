@@ -1,3 +1,4 @@
+import { PLATFORMS } from './platforms/index.ts';
 import type { Submission } from './types.ts';
 
 /** A file already in the problem's folder. `sha` is its Git blob hash. */
@@ -10,10 +11,37 @@ const SLUG = /^[a-z0-9][a-z0-9_-]*$/;
 /** A CodeChef problem code, then its name: FLOW001-add-two-numbers. */
 const CODECHEF_SLUG = /^[A-Z0-9][A-Z0-9_]*(-[a-z0-9]+)*$/;
 
-/** True for platforms whose folder depends on the folders the repository already has. */
-export const needsFolders = (s: Submission) => s.platform === 'hackerrank' || s.platform === 'gfg';
+/** What a repository kept for one site looked like before each site got its own folder. */
+const ARCHIVE: Partial<Record<Submission['platform'], (path: string) => boolean>> = {
+  leetcode: path => /^Solutions\/\d{4,}-/.test(path),
+  codechef: path => /^Solutions\/[A-Z0-9]/.test(path),
+  hackerrank: path => /^[^.][^/]*\/[^/]+\/[^/]+$/.test(path),
+  gfg: path => /^[^.][^/]*\/[^/]+$/.test(path),
+};
 
-/** The folder for a problem, following `publish-solution` in leetcode-ops. `folders` lists the repository's folders. */
+/** The repository a solution goes to. `shared` is true if other sites use it as well. */
+export interface Target { repo: string; shared: boolean }
+
+/**
+ * Picks the folder that holds everything from the solution's site, such as LeetCode.
+ * Empty for a repository named after one site that already has solutions at the top, so that archive isn't split in two.
+ */
+export function siteFolder({ platform }: Submission, folders: string[], { repo, shared }: Target): string {
+  const { name, looksLike } = PLATFORMS.find(p => p.id === platform) ?? { name: platform, looksLike: /$^/ };
+  const existing = pick(folders.filter(f => !f.includes('/')), name);
+  if (existing) return existing;
+  const archive = !shared && looksLike.test(repo.split('/').at(-1)!) && folders.some(f => ARCHIVE[platform]?.(f));
+  return archive ? '' : name;
+}
+
+/** The full path of a problem's folder. `site` comes from `siteFolder`. */
+export function placeFor(s: Submission, folders: string[], site: string): string {
+  if (!site) return problemFolder(s, folders);
+  const inside = folders.filter(f => f.startsWith(`${site}/`)).map(f => f.slice(site.length + 1));
+  return `${site}/${problemFolder(s, inside).replace(/^Solutions\//, '')}`;
+}
+
+/** A problem's folder within its site's, following `publish-solution` in leetcode-ops. `folders` lists the repository's folders. */
 export function problemFolder(s: Submission, folders: string[] = []): string {
   if (!(s.platform === 'codechef' ? CODECHEF_SLUG : SLUG).test(s.slug)) throw new Error(`Unexpected problem name: ${s.slug}`);
   switch (s.platform) {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { Submission } from '../src/types.ts';
 import { codechef, toSubmission } from '../src/platforms/codechef.ts';
 
 const at = (path: string) => new URL(`https://www.codechef.com${path}`);
@@ -30,7 +31,7 @@ function useVerdicts(...verdicts: (string | undefined)[]) {
 
 test('waits for the verdict, and a partial score does not count', async () => {
   useVerdicts(undefined, 'wait', 'accepted');
-  assert.equal((await codechef(1).resolve('123', poll))?.code, 'int main() {}');
+  assert.equal((await codechef(1).resolve('123', poll) as Submission).code, 'int main() {}');
   for (const verdict of ['partial_accepted', 'wrong', 'compile']) {
     useVerdicts('wait', verdict);
     assert.equal(await codechef(1).resolve('123', poll), null);

@@ -3,10 +3,16 @@
 <head><meta charset="utf-8"><title>study-ops sync</title><link rel="stylesheet" href="page.css"></head>
 <body class="popup">
 <main>
-  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1></header>
+  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1><small id="version" class="mute"></small></header>
   <p id="state"></p>
+  <section>
+    <h2>Solved before</h2>
+    <p class="mute">Checks each site for solved problems that aren't saved yet.</p>
+    <div id="past"></div>
+  </section>
+  <p id="noticed" class="mute" hidden></p>
   <section id="waiting" hidden>
-    <h2>Waiting for GitHub</h2>
+    <h2 id="waiting-title"></h2>
     <ul id="queue"></ul>
     <p><button id="retry" type="button">Try again</button></p>
   </section>
