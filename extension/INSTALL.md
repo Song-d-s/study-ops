@@ -17,4 +17,4 @@ Setup opens by itself. Keep your solutions in this browser, or connect GitHub to
 
 ## Update it
 
-Unzip the new version over the same folder, then press the reload button on the extensions page. **Don't remove the extension first:** that deletes the solutions it saved.
+Unzip the new version over the same folder, then press **Reload** in the extension's notice, or the reload button on the extensions page. **Don't remove the extension first:** that deletes the solutions it saved.

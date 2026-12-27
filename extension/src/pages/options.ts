@@ -8,6 +8,7 @@ import { explain } from '../sync.ts';
 import type { Message } from '../types.ts';
 import { logo } from './logo.ts';
 import { pastSolutions, startImport } from './past.ts';
+import { showUpdates } from './update.ts';
 
 declare const GITHUB_CLIENT_ID: string;
 declare const GITHUB_APP_SLUG: string;
@@ -335,6 +336,7 @@ $('download').addEventListener('click', () => void load('solved').then(solved =>
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
 }));
 $('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
+void showUpdates();
 // Progress changes every second or so, and doesn't need everything else drawn again.
 chrome.storage.onChanged.addListener(changes => void (Object.keys(changes).join() === 'imports' ? renderPast() : render()));
 

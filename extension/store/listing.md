@@ -77,7 +77,7 @@ All are in [images](images). `npm run store:images` draws them again from the cu
 | `scripting` | Adds the extension's own content script to coding site tabs that were already open when it was installed or updated. Without this, a problem the user had open would not be saved. It only runs the packaged script, and only on the four coding sites. |
 | `https://leetcode.com/*`, `https://www.hackerrank.com/*`, `https://www.codechef.com/*` | The content script notices when the page receives the verdict on the user's submission, and reads that submission from the site if it was accepted. Problems appear at many addresses on these sites, and the sites change pages without reloading, so the script has to be there from the start. After setup, or when the user chooses Refresh, it also reads their past accepted solutions from the site. Settings also uses this access to tell the user when the browser is blocking a site. |
 | `https://www.geeksforgeeks.org/*` | The same purpose. The content script runs only on `/problems/` and `/explore` pages, not on articles. |
-| `https://api.github.com/*` | Used only after the user connects GitHub: lists their repositories, creates one if they ask, and commits their solutions. |
+| `https://api.github.com/*` | After the user connects GitHub: lists their repositories, creates one if they ask, and commits their solutions. A copy loaded from a ZIP file also checks here for a newer version. A copy from the store doesn't. |
 | `https://github.com/login/*` | Used only when the user chooses to sign in: gets the sign-in code and exchanges it for a token, through GitHub's device flow. |
 
 **Remote code:** No. All code is in the package. Replies from GitHub and the coding sites are read as data and never run.
@@ -103,7 +103,7 @@ No account is needed to test the main feature:
 
 To test GitHub: in Settings choose Connect GitHub, then Continue with GitHub, and enter the code shown on GitHub's page. Then choose a repository for LeetCode. Any free GitHub account works.
 
-github.com and api.github.com are contacted only after the user connects GitHub.
+In the store version, github.com and api.github.com are contacted only after the user connects GitHub. A copy you load unpacked also asks api.github.com once a day for the newest version number, because the browser doesn't update such copies.
 ```
 
 Add this for Firefox, with `study-ops-sync-firefox-source.zip`:
