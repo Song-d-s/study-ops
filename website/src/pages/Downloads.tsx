@@ -1,5 +1,6 @@
 import AppIcon from '../components/AppIcon';
 import AppPreview from '../components/AppPreview';
+import InstallGuide from '../components/InstallGuide';
 import Machine from '../components/Machine';
 import notes from '../data/generated/notes.json';
 import { AI_POINTS, APP_VERSION, BROWSERS, EXT_RELEASE_PAGE, EXT_VERSION, RELEASE_PAGE, REPO, SYNC_STEPS, SYSTEMS, TOTAL, download, extDownload } from '../data/site';
@@ -105,31 +106,8 @@ export default function Downloads() {
           </li>
         ))}
       </ul>
+      {EXT_VERSION && <InstallGuide />}
       <WhatsNew notes={NOTES.extension} page={EXT_RELEASE_PAGE} />
-      {EXT_VERSION && (
-        <details className="dl-help" open>
-          <summary>Installing it in Chrome or Edge</summary>
-          <p>It isn't in the stores yet, so you add it from the ZIP file.</p>
-          <ol>
-            <li>Download the ZIP for your browser from the cards above.</li>
-            <li>Unzip it into a folder you will keep. The browser runs the extension from there.</li>
-            <li>Open <b>chrome://extensions</b> in Chrome, or <b>edge://extensions</b> in Edge.</li>
-            <li>Turn on <b>Developer mode</b>.</li>
-            <li>Choose <b>Load unpacked</b> and pick the folder you unzipped.</li>
-          </ol>
-        </details>
-      )}
-      {EXT_VERSION && (
-        <details className="dl-help">
-          <summary>Updating it</summary>
-          <ol>
-            <li>Download the new ZIP and unzip it over the same folder.</li>
-            <li>Open <b>chrome://extensions</b> or <b>edge://extensions</b> and press the reload button on the study-ops card.</li>
-            <li>Refresh any problem pages you have open.</li>
-          </ol>
-          <p><b>Don't remove the old version first.</b> That deletes the solutions it saved.</p>
-        </details>
-      )}
     </div></section>
   );
   return (
