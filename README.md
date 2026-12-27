@@ -204,7 +204,7 @@ The site's [Submit your problem](https://study-ops.ankit-parekh.dev/submit/) for
 
 ## Contact
 
-Use the [Contact page](https://study-ops.ankit-parekh.dev/contact/). Its form isn't connected yet, so for now please [open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose).
+Use the form on the [Contact page](https://study-ops.ankit-parekh.dev/contact/), or [open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose) for anything others may want to follow.
 
 ## Not affiliated
 
