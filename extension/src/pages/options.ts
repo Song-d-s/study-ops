@@ -44,7 +44,7 @@ async function syncWaiting() {
   await chrome.runtime.sendMessage(message);
 }
 
-const renderPast = pastSolutions($('past'), $<HTMLButtonElement>('refresh'));
+const renderPast = pastSolutions($('past'), $<HTMLButtonElement>('refresh'), $('past-summary'));
 
 let repos: Repo[] = [];
 let installed = true;
@@ -320,7 +320,8 @@ $('download').addEventListener('click', () => void load('solved').then(solved =>
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
 }));
 $('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
-chrome.storage.onChanged.addListener(() => void render());
+// Progress changes every second or so, and doesn't need everything else drawn again.
+chrome.storage.onChanged.addListener(changes => void (Object.keys(changes).join() === 'imports' ? renderPast() : render()));
 
 $('allow').addEventListener('click', () => {
   void chrome.permissions.request({ origins: PLATFORMS.map(p => p.origin) }).then(render);

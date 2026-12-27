@@ -18,7 +18,7 @@ npm run build
 
 Setup opens after installing and asks where to save. **Only in this browser** is already chosen, so choose **Continue** and start solving. Submit on any of the four sites, and when it is accepted, the solution is saved in the browser and a message appears in the corner of the page. The extension's popup shows your progress. Contest submissions are not saved.
 
-Finishing setup also brings in what you solved before: your newest accepted solution to each problem, from every site you're signed in to in this browser. **Refresh**, in the popup or Settings, does the same again and only reads what is missing. LeetCode needs two requests per problem at a gentle pace, so 1,000 problems take about half an hour or more. If the browser closes, it carries on next time.
+Finishing setup also brings in what you solved before: your newest accepted solution to each problem, from every site you're signed in to in this browser. **Refresh**, in the popup or Settings, does the same again and only reads what is missing. Both show how far each site has got. LeetCode needs two requests per problem at a gentle pace, so 1,000 problems take about half an hour or more. If the browser closes, it carries on next time.
 
 Removing the extension deletes what it saved, so use **Download my solutions** in Settings first.
 
@@ -27,7 +27,7 @@ Removing the extension deletes what it saved, so use **Download my solutions** i
 Choose **In this browser and on GitHub** during setup, or **Connect GitHub** in Settings any time later:
 
 1. Choose **Continue with GitHub** or **Continue with Google**, and enter the code on GitHub. Google sign-in happens on GitHub's own page. A build without a registered GitHub App asks for a [fine-grained access token](https://github.com/settings/personal-access-tokens/new) with **Contents: read and write** instead.
-2. Pick or create a repository for each site you use.
+2. Pick or create a repository for each site you use. Sites can share one, and each gets its own folder: `LeetCode/`, `HackerRank/`, `GeeksforGeeks/` and `CodeChef/`.
 
 To start over, choose **Run setup again** in Settings. Your saved solutions are kept.
 

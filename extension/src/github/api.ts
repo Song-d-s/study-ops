@@ -1,4 +1,4 @@
-import { belongsToAnother, blobSha, commitMessage, needsFolders, planFiles, problemFolder, type ExistingFile, type NewFile } from '../layout.ts';
+import { belongsToAnother, blobSha, commitMessage, placeFor, planFiles, siteFolder, type ExistingFile, type NewFile } from '../layout.ts';
 import type { Submission, SyncResult } from '../types.ts';
 
 export class GitHubError extends Error {
@@ -27,14 +27,15 @@ export interface Repo { full_name: string; default_branch: string; private: bool
 export const getRepo = (token: string, repo: string) => github<Repo>(token, 'GET', `/repos/${repo}`);
 
 /** Adds an accepted submission to the repository as one commit. Safe to repeat. */
-export async function commitSubmission(token: string, repo: string, s: Submission): Promise<Extract<SyncResult, { url: string }>> {
+export async function commitSubmission(token: string, repo: string, s: Submission, shared = false): Promise<Extract<SyncResult, { url: string }>> {
   const { default_branch: branch, full_name: name } = await getRepo(token, repo);
   const done = (status: 'synced' | 'duplicate', path: string) =>
     ({ status, repo: name, path, url: `https://github.com/${name}/blob/${encodeURIComponent(branch)}/${encodeURI(path)}` }) as const;
 
   for (let attempt = 1; ; attempt++) {
     const parent = await branchHead(token, name, branch);
-    let folder = problemFolder(s, needsFolders(s) ? await allFolders(token, name, parent) : []);
+    const folders = await allFolders(token, name, parent);
+    let folder = placeFor(s, folders, siteFolder(s, folders, { repo: name, shared }));
     let existing = await listFolder(token, name, folder, parent);
     if (s.platform === 'gfg' && existing.some(f => f.name === 'README.md')) {
       if (belongsToAnother(s, await readmeText(token, name, folder, parent))) {
@@ -55,7 +56,7 @@ type Done = Extract<SyncResult, { url: string }>;
  * Adds many solutions from one platform as one commit, reading the repository's file list once instead of once each.
  * The answers are in the same order. One that can't be added gives an error without holding up the rest.
  */
-export async function commitMany(token: string, repo: string, submissions: Submission[]): Promise<(Done | Error)[]> {
+export async function commitMany(token: string, repo: string, submissions: Submission[], shared = false): Promise<(Done | Error)[]> {
   const { default_branch: branch, full_name: name } = await getRepo(token, repo);
   const done = (status: 'synced' | 'duplicate', path: string): Done =>
     ({ status, repo: name, path, url: `https://github.com/${name}/blob/${encodeURIComponent(branch)}/${encodeURI(path)}` });
@@ -65,10 +66,11 @@ export async function commitMany(token: string, repo: string, submissions: Submi
     const { tree, truncated } = await github<Tree>(token, 'GET', `/repos/${name}/git/trees/${parent}?recursive=1`);
     if (truncated) { // Too many files for one answer, so look at one folder at a time.
       const results: (Done | Error)[] = [];
-      for (const s of submissions) results.push(await commitSubmission(token, repo, s).catch(skippable));
+      for (const s of submissions) results.push(await commitSubmission(token, repo, s, shared).catch(skippable));
       return results;
     }
     const folders = new Set(tree.filter(e => e.type === 'tree').map(e => e.path));
+    const site = siteFolder(submissions[0]!, [...folders], { repo: name, shared });
     const listing = new Map<string, ExistingFile[]>();
     const add = (path: string, sha: string) => {
       const cut = path.lastIndexOf('/');
@@ -81,7 +83,7 @@ export async function commitMany(token: string, repo: string, submissions: Submi
     const results: (Done | Error)[] = [];
     for (const s of submissions) {
       try {
-        let folder = problemFolder(s, needsFolders(s) ? [...folders] : []);
+        let folder = placeFor(s, [...folders], site);
         if (s.platform === 'gfg' && listing.get(folder)?.some(f => f.name === 'README.md')) {
           const readme = files.find(f => f.path === `${folder}/README.md`)?.content ?? await readmeText(token, name, folder, parent);
           if (belongsToAnother(s, readme)) folder = `${folder.slice(0, folder.lastIndexOf('/'))}/${s.slug}`;

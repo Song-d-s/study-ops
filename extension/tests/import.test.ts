@@ -4,6 +4,7 @@ import { commitMany } from '../src/github/api.ts';
 import { chefRows, IMPORTERS } from '../src/import/sites.ts';
 import type { Site } from '../src/import/tab.ts';
 import { codechef } from '../src/platforms/codechef.ts';
+import { timeLeft } from '../src/pages/past.ts';
 import { waiting, type Solved } from '../src/storage.ts';
 import { addPast, retry, sync } from '../src/sync.ts';
 import { FakeGitHub } from './fake-github.ts';
@@ -115,7 +116,7 @@ test('GeeksforGeeks problems that share a name stay apart inside one commit', as
   useFakeGitHub(hub);
   const gfg = (slug: string) => submission({ platform: 'gfg', id: slug, number: null, slug, topics: ['Arrays'], url: `https://www.geeksforgeeks.org/problems/${slug}/1` });
   const results = await commitMany(hub.token, hub.repo, [gfg('pair-sum1111'), gfg('pair-sum2222')]);
-  assert.deepEqual(results.map(r => 'path' in r && r.path), ['Arrays/pair-sum/pair-sum_1.py', 'Arrays/pair-sum2222/pair-sum2222_1.py']);
+  assert.deepEqual(results.map(r => 'path' in r && r.path), ['GeeksforGeeks/Arrays/pair-sum/pair-sum_1.py', 'GeeksforGeeks/Arrays/pair-sum2222/pair-sum2222_1.py']);
 });
 
 test('a new solution goes to GitHub first, ahead of past ones that are waiting', async () => {
@@ -129,4 +130,12 @@ test('a new solution goes to GitHub first, ahead of past ones that are waiting',
   await retry();
   assert.equal((await waiting()).length, 0);
   assert.deepEqual(hub.log.map(c => c.message), ['Add 3 past solutions', 'Add accepted solution for New', 'Initial commit']);
+});
+
+test('the time left follows the pace so far', () => {
+  const at = (have: number, minutes: number) => timeLeft({ state: 'running', total: 1026, have, from: { at: 0, have: 26 } }, minutes * 60_000);
+  assert.equal(at(28, 1), ''); // Too early to say.
+  assert.equal(at(526, 20), 'About 20 min left.');
+  assert.equal(at(126, 20), 'About 3 hours left.');
+  assert.equal(at(1020, 30), 'Less than a minute left.');
 });

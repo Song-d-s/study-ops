@@ -40,7 +40,7 @@ test('finishing setup brings in past solutions, and Refresh adds only what is ne
   assert.equal(read, TOTAL);
   await settings.getByText('60 problems saved: LeetCode 60.').waitFor();
   for (let i = 0; Object.keys(hub.files).length < 1 + 2 * TOTAL && i < 300; i++) await settings.waitForTimeout(100);
-  assert.equal(hub.files['Solutions/0060-problem-60/0060-problem-60_1.py'], 'code 60');
+  assert.equal(hub.files['LeetCode/0060-problem-60/0060-problem-60_1.py'], 'code 60');
   assert.ok(hub.log.length < 10, `${hub.log.length} commits`);
   // The tab it opened for LeetCode is gone again.
   assert.equal(browser.pages().filter(p => p.url().startsWith('https://leetcode.com')).length, 0);
@@ -52,7 +52,16 @@ test('finishing setup brings in past solutions, and Refresh adds only what is ne
   assert.equal(read, TOTAL + 1);
   await popup.setViewportSize({ width: 340, height: 620 });
   await popup.getByRole('button', { name: 'Refresh' }).waitFor({ timeout: 90_000 }); // Every site has finished.
+  await popup.getByText('Import finished: 61 of 61 (100%)').waitFor();
   await shot(popup, 'popup-import');
+  // How it looks partway, which goes by too quickly here to catch.
+  const imports = { leetcode: { state: 'running', total: 1032, have: 412, from: { at: Date.now() - 900_000, have: 26 } }, hackerrank: { state: 'running', have: 0 },
+    gfg: { state: 'done', total: 78, have: 78 }, codechef: { state: 'failed', have: 0, note: 'Sign in to CodeChef, then refresh.' } };
+  await popup.evaluate(imports => chrome.storage.local.set({ imports }), imports);
+  await popup.getByText('Import running: 490 of 1,110 (44%)').waitFor();
+  assert.equal(await popup.locator('progress').count(), 2);
+  await shot(popup, 'popup-running');
+  await popup.evaluate(() => chrome.storage.local.set({ imports: {} }));
   await shot(settings, 'settings-import');
 
   signedIn = false;

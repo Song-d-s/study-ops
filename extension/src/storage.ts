@@ -13,6 +13,8 @@ export interface Solved {
   past?: boolean;
   /** Where the copy on GitHub is, once there is one. */
   url?: string;
+  /** The repository that was chosen when it was sent there. */
+  repo?: string;
   /** Why the last try at GitHub failed. */
   error?: string;
 }
@@ -24,6 +26,8 @@ export interface Import {
   total?: number;
   /** How many of those are saved here. */
   have: number;
+  /** When this run began reading, and how many were saved then, to work out the time left. */
+  from?: { at: number; have: number };
   /** What went wrong, or what was left out. */
   note?: string;
 }
@@ -53,8 +57,11 @@ export async function save<K extends keyof Schema>(key: K, value: Schema[K]): Pr
   await chrome.storage.local.set({ [key]: value });
 }
 
-/** Solutions that should be on GitHub but aren't yet. Empty when GitHub isn't connected. */
+/** Earlier versions only kept the link. */
+const sentTo = (s: Solved) => s.repo ?? /^https:\/\/github\.com\/([^/]+\/[^/]+)\//.exec(s.url ?? '')?.[1];
+
+/** Solutions that aren't in their site's chosen repository yet, even if they are in another. Empty when GitHub isn't connected. */
 export async function waiting(): Promise<Solved[]> {
   const [auth, repos, solved] = await Promise.all([load('auth'), load('repos'), load('solved')]);
-  return auth ? solved.filter(s => !s.url && repos[s.submission.platform]) : [];
+  return auth ? solved.filter(s => repos[s.submission.platform] && sentTo(s) !== repos[s.submission.platform]) : [];
 }

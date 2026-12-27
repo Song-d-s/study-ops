@@ -13,14 +13,14 @@ interface Platform {
 }
 
 export const PLATFORMS: Platform[] = [
-  { id: 'leetcode', name: 'LeetCode', origin: 'https://leetcode.com/*', example: 'Solutions/0001-two-sum',
+  { id: 'leetcode', name: 'LeetCode', origin: 'https://leetcode.com/*', example: 'LeetCode/0001-two-sum',
     repo: 'leetcode-ops', looksLike: /leetcode/i, start: 'https://leetcode.com/problemset/', pages: ['https://leetcode.com/*'] },
-  { id: 'hackerrank', name: 'HackerRank', origin: 'https://www.hackerrank.com/*', example: 'Algorithms/Warmup/solve-me-first',
+  { id: 'hackerrank', name: 'HackerRank', origin: 'https://www.hackerrank.com/*', example: 'HackerRank/Algorithms/Warmup/solve-me-first',
     repo: 'hackerrank-ops', looksLike: /hacker-?rank/i, start: 'https://www.hackerrank.com/dashboard', pages: ['https://www.hackerrank.com/*'] },
-  { id: 'gfg', name: 'GeeksforGeeks', origin: 'https://www.geeksforgeeks.org/*', example: 'Arrays/adding-one',
+  { id: 'gfg', name: 'GeeksforGeeks', origin: 'https://www.geeksforgeeks.org/*', example: 'GeeksforGeeks/Arrays/adding-one',
     repo: 'geeksforgeeks-ops', looksLike: /geeks?-?for-?geeks?|gfg/i, start: 'https://www.geeksforgeeks.org/explore',
     pages: ['https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'] },
-  { id: 'codechef', name: 'CodeChef', origin: 'https://www.codechef.com/*', example: 'Solutions/FLOW001-add-two-numbers',
+  { id: 'codechef', name: 'CodeChef', origin: 'https://www.codechef.com/*', example: 'CodeChef/FLOW001-add-two-numbers',
     repo: 'codechef-ops', looksLike: /code-?chef/i, start: 'https://www.codechef.com/practice', pages: ['https://www.codechef.com/*'] },
 ];
 

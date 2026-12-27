@@ -8,12 +8,13 @@
   <section>
     <h2>Solved before</h2>
     <p class="mute">Checks each site for solved problems that aren't saved yet.</p>
+    <p id="past-summary" role="status" hidden></p>
     <ul id="past"></ul>
     <p><button id="refresh" type="button">Refresh</button></p>
   </section>
   <p id="noticed" class="mute" hidden></p>
   <section id="waiting" hidden>
-    <h2>Waiting for GitHub</h2>
+    <h2 id="waiting-title"></h2>
     <ul id="queue"></ul>
     <p><button id="retry" type="button">Try again</button></p>
   </section>

@@ -38,7 +38,7 @@ export async function resumeImport() {
 async function run(id: PlatformId, origin: string) {
   running.add(id);
   try {
-    await update(id, { state: 'running', total: undefined, have: 0, note: undefined });
+    await update(id, { state: 'running', total: undefined, have: 0, from: undefined, note: undefined });
     if (!(await chrome.permissions.contains({ origins: [origin] }))) throw new Halt('The browser is blocking this site. Allow access in Settings.');
     await withSite(id, IMPORT_PAUSE, () => stopping, async site => {
       const { list, read, problem } = IMPORTERS[id]!;
@@ -48,7 +48,7 @@ async function run(id: PlatformId, origin: string) {
       const ids = new Set(mine.map(s => s.id));
       const left = all.filter((p: Past) => !problems.has(p.problem) || (p.id !== undefined && !ids.has(p.id)));
       let have = all.length - left.length;
-      await update(id, { total: all.length, have });
+      await update(id, { total: all.length, have, from: { at: Date.now(), have } });
 
       let skipped = 0;
       let reason = '';
@@ -57,7 +57,6 @@ async function run(id: PlatformId, origin: string) {
         const done = batch;
         batch = [];
         await addPast(done);
-        await update(id, { have });
         if (done.length) void retry();
       };
       try {
@@ -66,7 +65,7 @@ async function run(id: PlatformId, origin: string) {
             const found = await read(site, past);
             if (found) {
               batch.push(found);
-              have++;
+              await update(id, { have: ++have });
             } else {
               skipped++;
               reason ||= 'It may be from a contest that is still running. Refresh later to add it.';

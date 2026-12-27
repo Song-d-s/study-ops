@@ -42,18 +42,18 @@ test('a push that lands in between is kept, and the solution goes on top', async
 });
 
 test('a HackerRank solution joins the existing folders, spaces included', async () => {
-  const hub = new FakeGitHub({ 'Algorithms/Graph Theory/even-tree/README.md': 'mine', 'Algorithms/Graph Theory/even-tree/even-tree_1.py': 'old' });
+  const hub = new FakeGitHub({ 'Algorithms/Graph Theory/even-tree/README.md': 'mine', 'Algorithms/Graph Theory/even-tree/even-tree_1.py': 'old' }, 'octo/hackerrank-ops');
   useFakeGitHub(hub);
   const s = submission({ platform: 'hackerrank', number: null, slug: 'even-tree', title: 'Even Tree', category: ['Algorithms', 'Graph Theory'] });
   const result = await commitSubmission(hub.token, hub.repo, s);
-  assert.equal(result.url, 'https://github.com/octo/leetcode-ops/blob/main/Algorithms/Graph%20Theory/even-tree/even-tree_2.py');
+  assert.equal(result.url, 'https://github.com/octo/hackerrank-ops/blob/main/Algorithms/Graph%20Theory/even-tree/even-tree_2.py');
   assert.equal(hub.files['Algorithms/Graph Theory/even-tree/even-tree_2.py'], s.code);
   assert.equal((await commitSubmission(hub.token, hub.repo, s)).status, 'duplicate');
 });
 
 test('GeeksforGeeks problems that share a name get separate folders', async () => {
   const link = (slug: string) => `[x](https://www.geeksforgeeks.org/problems/${slug}/1?page=2)`;
-  const hub = new FakeGitHub({ 'Arrays/pair-sum/README.md': link('pair-sum1111'), 'Arrays/adding-one/README.md': `caf\u00e9 ${link('adding-one2529')}` });
+  const hub = new FakeGitHub({ 'Arrays/pair-sum/README.md': link('pair-sum1111'), 'Arrays/adding-one/README.md': `caf\u00e9 ${link('adding-one2529')}` }, 'octo/geeksforgeeks-ops');
   useFakeGitHub(hub);
   const at = async (slug: string) => (await commitSubmission(hub.token, hub.repo, submission({ platform: 'gfg', number: null, slug, topics: ['Arrays'] }))).path;
   assert.equal(await at('adding-one2529'), 'Arrays/adding-one/adding-one_1.py');
@@ -66,7 +66,7 @@ test('starts an empty repository', async () => {
   const hub = new FakeGitHub();
   useFakeGitHub(hub);
   await commitSubmission(hub.token, hub.repo, submission());
-  assert.deepEqual(Object.keys(hub.files), ['README.md', 'Solutions/0001-two-sum/0001-two-sum_1.py', 'Solutions/0001-two-sum/README.md']);
+  assert.deepEqual(Object.keys(hub.files), ['README.md', 'LeetCode/0001-two-sum/0001-two-sum_1.py', 'LeetCode/0001-two-sum/README.md']);
 });
 
 test('solutions are kept without GitHub, and sync if it is connected later', async () => {
@@ -80,7 +80,7 @@ test('solutions are kept without GitHub, and sync if it is connected later', asy
   assert.equal(hub.log.length, 1);
   Object.assign(data, ready(hub));
   await retry();
-  assert.ok(hub.files['Solutions/0001-two-sum/0001-two-sum_1.py']);
+  assert.ok(hub.files['LeetCode/0001-two-sum/0001-two-sum_1.py']);
   // CodeChef has no repository, so it stays in the browser without counting as unfinished.
   assert.deepEqual(data.solved!.map(s => [!!s.url, s.error]), [[true, undefined], [false, undefined]]);
   assert.equal(data.solved![0]!.submission.code, submission().code);
@@ -164,4 +164,27 @@ test('taking back consent in Firefox signs out, so nothing more is sent', async 
   assert.equal(await currentToken('client'), null);
   assert.equal(data.auth, null);
   (globalThis as any).CONSENT = [];
+});
+
+test('choosing another repository sends everything there, in one commit', async () => {
+  const hub = new FakeGitHub({ 'README.md': 'mine' }, 'octo/new-home');
+  useFakeGitHub(hub);
+  const url = 'https://github.com/octo/old-home/blob/main/x';
+  const solved = [{ submission: submission(), at: 1, url }, { submission: submission({ id: '2', number: 2, slug: 'add', title: 'Add' }), at: 2, url, repo: 'octo/old-home' }];
+  const data = useFakeStorage({ ...ready(hub), solved }) as { solved?: Solved[] };
+  assert.equal((await waiting()).length, 2);
+  await retry();
+  assert.deepEqual(Object.keys(hub.files).filter(f => f.endsWith('.py')), ['LeetCode/0001-two-sum/0001-two-sum_1.py', 'LeetCode/0002-add/0002-add_1.py']);
+  assert.equal(hub.log.length, 2);
+  assert.equal((await waiting()).length, 0);
+  assert.equal(data.solved![0]!.repo, 'octo/new-home');
+});
+
+test('two sites that share a repository each get a folder', async () => {
+  const hub = new FakeGitHub({ 'README.md': 'mine', 'Solutions/0009-old/README.md': 'x' });
+  useFakeGitHub(hub);
+  useFakeStorage({ ...ready(hub), repos: { leetcode: hub.repo, codechef: hub.repo } });
+  await sync(submission());
+  await sync(submission({ platform: 'codechef', number: null, slug: 'TEST' }));
+  assert.deepEqual(Object.keys(hub.files).filter(f => f.endsWith('.py')), ['LeetCode/0001-two-sum/0001-two-sum_1.py', 'CodeChef/TEST/TEST_1.py']);
 });

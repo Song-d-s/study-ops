@@ -32,13 +32,13 @@ WORKS ON
 • CodeChef
 
 WHAT YOU SOLVED BEFORE, TOO
-Setup also brings in your past accepted solutions from each site you're signed in to. Choose Refresh whenever you like to update your counts and pick up anything missing.
+Setup also brings in your past accepted solutions from each site you're signed in to. Choose Refresh whenever you like to update your counts and pick up anything missing, and watch the progress for each site.
 
 SAVED IN YOUR BROWSER
 Solutions are kept in your browser from the start, with no account. See how many you have solved on each site, and download them all whenever you like.
 
 ON GITHUB TOO, IF YOU WANT
-Connect GitHub and each solution is also added to your own repository, in a folder for that problem. Pick a repository for each site or create a new one, private by default. Files already there are never changed. If you're offline, solutions wait and sync later.
+Connect GitHub and each solution is also added to your own repository, in a folder for that problem under its site's name. Pick a repository for each site, share one between them or create a new one, private by default. Files already there are never changed. If you're offline, solutions wait and sync later.
 
 PRIVATE BY DESIGN
 Nothing leaves your browser unless you connect GitHub, and then it goes straight to GitHub. There are no ads, analytics or tracking. The code is open source: https://github.com/ops-universe-hq/study-ops

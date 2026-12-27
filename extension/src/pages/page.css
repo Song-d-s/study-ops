@@ -93,3 +93,5 @@ dd { margin: 0; color: var(--mute); overflow-wrap: anywhere; }
 #earlier { margin-top: 24px; }
 #past { margin-bottom: 12px; }
 #version { margin-left: auto; }
+#past-summary { font-weight: 600; }
+progress { display: block; width: 100%; height: 6px; margin: 6px 0 4px; accent-color: var(--primary); }

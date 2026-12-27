@@ -33,7 +33,7 @@ const site: Site = (method, path) => {
 
 const example = (platform: string, title: string, hoursAgo: number) => ({
   submission: { platform, id: title, number: null, slug: title.toLowerCase().replaceAll(' ', '-'), title, url: 'https://example.com/', difficulty: 'Easy', topics: [], extension: 'py', code: '' },
-  at: Date.now() - hoursAgo * 3_600_000, ...(platform === 'leetcode' && { url: 'https://example.com/' }),
+  at: Date.now() - hoursAgo * 3_600_000, ...(platform === 'leetcode' && { url: 'https://example.com/', repo: hub.repo }),
 });
 const SOLVED = [example('codechef', 'Ticket Queue', 50), example('gfg', 'Pair With a Target', 30), example('hackerrank', 'Balanced Brackets', 26),
   example('leetcode', 'Island Count', 8), example('leetcode', 'Merge Two Lists', 3)];

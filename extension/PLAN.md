@@ -72,16 +72,19 @@ Contest submissions are not synced as they are made on any platform, so a public
 
 ## Repository layout
 
-The same rules as `publish-solution` in leetcode-ops:
+Each site has its own folder, so several can share a repository:
 
 | Platform | Folder |
 | --- | --- |
-| LeetCode | `Solutions/0001-two-sum/` |
-| GeeksforGeeks | `<Topic>/<slug>/`, without the ID that ends most slugs, under the first of the problem's topics that already has a folder |
-| HackerRank | `<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
+| LeetCode | `LeetCode/0001-two-sum/` |
+| GeeksforGeeks | `GeeksforGeeks/<Topic>/<slug>/`, without the ID that ends most slugs, under the first of the problem's topics that already has a folder |
+| HackerRank | `HackerRank/<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
 | Codeforces | To decide, for example `<contest>/<index>-<slug>/` |
-| CodeChef | `Solutions/FLOW001-add-two-numbers/` |
+| CodeChef | `CodeChef/FLOW001-add-two-numbers/` |
 
+- A repository named after one site that already has solutions at the top, such as leetcode-ops, keeps that layout as long as no other site uses it. There, LeetCode and CodeChef problems go in `Solutions/` and the others at the top, as `publish-solution` does.
+- Files already in a repository are never moved.
+- Choosing another repository sends everything saved for that site to it.
 - Files are `<folder>_1.py`, `<folder>_2.cpp` and so on. An unnumbered file counts as 1.
 - Code that is already in the folder in the same language is skipped.
 - An existing README is never changed. A new one has the title, difficulty, topics and a link. It leaves out the problem statement, following "What not to do" in the [launch plan](../docs/LAUNCH_AND_GROWTH.md).

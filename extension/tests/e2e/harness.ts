@@ -78,6 +78,8 @@ export async function launch(hosts: string[], site: Site, hub: FakeGitHub, exten
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
   context.setDefaultTimeout(30_000);
+  // Setup opens after installing, and Chrome may put it in a tab a test has just opened.
+  for (let i = 0; i < 100 && !context.pages().some(p => p.url().endsWith('/options.html')); i++) await new Promise(r => setTimeout(r, 100));
   return {
     extension: `chrome-extension://${new URL(worker.url()).host}`,
     pages: () => context.pages(),

@@ -65,7 +65,7 @@ async function drain() {
   for (let more = true; more; ) {
     more = await inOrder(async () => {
       const left = (await waiting()).filter(s => !tried.has(key(s.submission)));
-      const next = left.find(s => !s.past);
+      const next = left.find(s => !s.past && !s.url); // The rest are from a site's history, or moving to another repository.
       const batch = next ? [next] : left.filter(s => s.submission.platform === left[0]!.submission.platform).slice(0, PER_COMMIT);
       for (const s of batch) tried.add(key(s.submission));
       const { blocked } = await commit(batch);
@@ -91,9 +91,11 @@ async function commit(batch: Solved[]): Promise<{ results: Map<string, SyncResul
     const submissions = batch.map(s => s.submission);
     try {
       const token = await currentToken(GITHUB_CLIENT_ID);
-      const repo = (await load('repos'))[submissions[0]!.platform];
+      const repos = await load('repos');
+      const repo = repos[submissions[0]!.platform];
       if (!token || !repo) return { results }; // Disconnected in the meantime.
-      const done = submissions.length > 1 ? await commitMany(token, repo, submissions) : [await commitSubmission(token, repo, submissions[0]!)];
+      const shared = Object.values(repos).filter(r => r === repo).length > 1;
+      const done = submissions.length > 1 ? await commitMany(token, repo, submissions, shared) : [await commitSubmission(token, repo, submissions[0]!, shared)];
       submissions.forEach((s, i) => {
         const one = done[i]!;
         results.set(key(s), one instanceof Error ? failure(one) : one);
@@ -112,10 +114,11 @@ async function commit(batch: Solved[]): Promise<{ results: Map<string, SyncResul
 const failure = (error: unknown): SyncResult => ({ status: 'failed', message: `Saved in study-ops, but not on GitHub yet: ${explain(error)}` });
 
 async function record(results: Map<string, SyncResult>) {
-  await save('solved', (await load('solved')).map(({ url, error, ...s }) => {
+  const repos = await load('repos');
+  await save('solved', (await load('solved')).map(({ url, repo, error, ...s }) => {
     const done = results.get(key(s.submission));
-    if (!done) return { ...s, ...(url && { url }), ...(error && { error }) };
-    return { ...s, ...('url' in done ? { url: done.url } : { error: done.message }) };
+    if (!done) return { ...s, ...(url && { url }), ...(repo && { repo }), ...(error && { error }) };
+    return { ...s, ...('url' in done ? { url: done.url, repo: repos[s.submission.platform] } : { error: done.message }) };
   }));
 }
 
