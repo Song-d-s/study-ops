@@ -1,6 +1,8 @@
 import type { Detector, Submission } from '../types.ts';
 
 const API = 'https://practiceapi.geeksforgeeks.org';
+// The page reads from the first address and submits to the second. Both have been used for submitting.
+const PAGE_APIS = [API, 'https://practiceapiorigin.geeksforgeeks.org'];
 
 const EXTENSIONS: Record<string, string> = {
   c: 'c', cpp: 'cpp', csharp: 'cs', go: 'go', java: 'java', javascript: 'js', kotlin: 'kt', php: 'php', python: 'py',
@@ -42,7 +44,7 @@ export function gfg(pollMs = 4000): Detector {
     id: 'gfg',
 
     match(request, page) {
-      if (request.origin !== API) return null;
+      if (!PAGE_APIS.includes(request.origin)) return null;
       const [, slug, action] = /^\/api\/latest\/problems\/([^/]+)\/(metainfo|submit\/compile)\/$/.exec(request.pathname) ?? [];
       if (!slug) return null;
       if (action === 'metainfo') {

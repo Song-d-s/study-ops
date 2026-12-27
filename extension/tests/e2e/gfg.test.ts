@@ -10,7 +10,7 @@ const API = '/api/latest/problems';
 
 const APP = `const api = 'https://practiceapi.geeksforgeeks.org${API}/';
 fetch(api + 'adding-one2529/metainfo/?slim=1', { credentials: 'include' });
-window.submit = body => fetch(api + 'adding-one2529/submit/compile/', { method: 'POST', credentials: 'include', body: JSON.stringify(body) }).then(r => r.json());`;
+window.submit = body => fetch(api.replace('practiceapi', 'practiceapiorigin') + 'adding-one2529/submit/compile/', { method: 'POST', credentials: 'include', body: JSON.stringify(body) }).then(r => r.json());`;
 
 function api(method: string, path: string, body: any): Reply {
   if (path.endsWith('/submit/compile/')) {
@@ -28,7 +28,7 @@ function api(method: string, path: string, body: any): Reply {
 }
 
 const site: Site = (method, path, headers, body): Reply => {
-  if (headers.host === 'practiceapi.geeksforgeeks.org') {
+  if (/^practiceapi(origin)?\.geeksforgeeks\.org$/.test(String(headers.host))) {
     const reply = String(headers.cookie).includes('gfguserName=s') ? api(method, path, body) : json({ error: { code: 403 } }, 403);
     // The real API lets the site's own pages read it, which is also what lets the content script in.
     return { ...reply, headers: { 'access-control-allow-origin': String(headers.origin), 'access-control-allow-credentials': 'true' } };
@@ -37,12 +37,12 @@ const site: Site = (method, path, headers, body): Reply => {
   return {
     status: 200, type: 'text/html', body: '<!doctype html><title>Practice</title><script src="/app.js"></script>',
     cookies: ['gfguserName=s; Path=/; Domain=geeksforgeeks.org; Secure; HttpOnly'],
-    headers: { 'content-security-policy': "default-src 'self' https://practiceapi.geeksforgeeks.org" },
+    headers: { 'content-security-policy': "default-src 'self' https://practiceapi.geeksforgeeks.org https://practiceapiorigin.geeksforgeeks.org" },
   };
 };
 
 let browser: Awaited<ReturnType<typeof launch>>;
-before(async () => { browser = await launch(['www.geeksforgeeks.org', 'practiceapi.geeksforgeeks.org'], site, hub); });
+before(async () => { browser = await launch(['www.geeksforgeeks.org', 'practiceapi.geeksforgeeks.org', 'practiceapiorigin.geeksforgeeks.org'], site, hub); });
 after(() => browser?.close());
 
 const submit = (page: Page, code: string, accepted: boolean) => page.evaluate(b => (window as any).submit(b), { code, accepted });

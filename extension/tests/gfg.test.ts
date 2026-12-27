@@ -4,7 +4,7 @@ import { gfg, toSubmission } from '../src/platforms/gfg.ts';
 
 const page = new URL('https://www.geeksforgeeks.org/problems/adding-one2529/1');
 const api = (path: string) => new URL(`https://practiceapi.geeksforgeeks.org/api/latest/${path}`);
-const compile = api('problems/adding-one2529/submit/compile/');
+const compile = new URL('https://practiceapiorigin.geeksforgeeks.org/api/latest/problems/adding-one2529/submit/compile/');
 
 /** Answers the submissions list with each of `lists` in turn, repeating the last. */
 function useLists(...lists: { submission_id: string; exec_status: string }[][]) {
@@ -19,7 +19,7 @@ const old = { submission_id: 'old', exec_status: '1' };
 test('each submit is followed, but not runs, results or contests', () => {
   const { match } = gfg();
   assert.equal(match(compile, page), 'adding-one2529#1');
-  assert.equal(match(compile, page), 'adding-one2529#2');
+  assert.equal(match(api('problems/adding-one2529/submit/compile/'), page), 'adding-one2529#2');
   assert.equal(match(api('problems/adding-one2529/compile-sub-id/'), page), null);
   assert.equal(match(api('problems/submission/submit/result/'), page), null);
   assert.equal(match(compile, new URL('https://www.geeksforgeeks.org/contest/weekly-200/problems')), null);
