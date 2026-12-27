@@ -71,7 +71,7 @@ The store text, images, permission reasons and steps are in [store](store/README
    git tag extension-v0.1.4 && git push origin extension-v0.1.4
    ```
 
-3. GitHub Actions tests and builds it, and attaches the ZIPs to a **draft** release. Its notes are that section plus [INSTALL.md](INSTALL.md).
+3. GitHub Actions tests and builds it, and attaches the ZIPs to a **draft** release. Its notes are that section plus [INSTALL.md](INSTALL.md), put together by `../scripts/release-notes.mjs` in the same format as the desktop app's.
 4. Try the Chrome ZIP, then publish the draft.
 
 To build without releasing, run the "Browser extension release" workflow by hand.

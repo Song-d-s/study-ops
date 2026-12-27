@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of study-ops sync. A release on GitHub shows its version's part, so every release needs one.
+What changed in each version of the browser extension. A release on GitHub and the website show its version's part, so every release needs one: an opening sentence, then a list.
 
 ## 0.1.4
 

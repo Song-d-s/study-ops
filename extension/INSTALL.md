@@ -1,6 +1,6 @@
 ## Install it
 
-| Browser | Download |
+| Your browser | Download |
 | --- | --- |
 | Chrome, Brave and other Chromium browsers | `study-ops-sync-chrome.zip` |
 | Edge | `study-ops-sync-edge.zip` |
@@ -11,6 +11,10 @@ It isn't in the browser stores yet, so it takes a few steps. Only continue if yo
 - **Chrome and Edge:** unzip the file into a folder you will keep. Open `chrome://extensions` or `edge://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick that folder.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick the ZIP. Firefox removes it when it closes, because Mozilla has not signed it yet.
 
+## The first time you open it
+
+Setup opens by itself. Keep your solutions in this browser, or connect GitHub to save them there too.
+
 ## Update it
 
-It does not update itself yet. Unzip the new version over the same folder, then press the reload button on the extensions page. **Don't remove the extension first:** that deletes the solutions it saved.
+Unzip the new version over the same folder, then press the reload button on the extensions page. **Don't remove the extension first:** that deletes the solutions it saved.
