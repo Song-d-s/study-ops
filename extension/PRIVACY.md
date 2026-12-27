@@ -10,14 +10,17 @@ On LeetCode, HackerRank, GeeksforGeeks and CodeChef, the extension watches for t
 
 - your code and its language
 - the problem's title, link, number, difficulty and topics
-- the submission's ID
+- the submission's ID and when it was made
 
-It makes these requests while you are signed in to the site, so your browser sends that site its own cookies. The extension doesn't read or keep your cookies or password. It ignores wrong answers and contest submissions, and runs on no other sites.
+When you finish setup or choose **Refresh**, it also asks each site which problems you have solved, and reads your newest accepted solution to each one that isn't saved yet. On CodeChef this uses your username there, which the extension doesn't keep. It may open a tab for the site in the background, and closes it when done.
+
+It makes these requests while you are signed in to the site, so your browser sends that site its own cookies. The extension doesn't read or keep your cookies or password. On LeetCode it passes the site's own security code (its CSRF token) back to LeetCode, which requires it. It doesn't save wrong answers. It ignores submissions made in a contest, except that past solutions can include ones from contests that have ended. It runs on no other sites.
 
 ## What it keeps in your browser
 
 - the solutions above and when they were saved
 - your settings, such as which repository each site uses
+- how many problems each site says you have solved
 - if you connect GitHub: your GitHub username and an access token, which lets the extension work without asking you to sign in each time
 
 This stays in the extension's own storage in this browser. It is not separately encrypted.

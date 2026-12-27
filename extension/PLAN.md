@@ -31,7 +31,7 @@ One source tree and one manifest, with a small per-browser difference applied at
 | Extra keys | none | Add-on ID and `data_collection_permissions`, both required by Firefox Add-ons |
 | Site access | Granted at install | Can be withdrawn, so the settings page checks and asks again |
 
-Permissions: `storage` and `unlimitedStorage` (the browser may hold the only copy), plus access to the platform's site and `api.github.com`.
+Permissions: `storage` and `unlimitedStorage` (the browser may hold the only copy), `scripting` (to cover tabs that were already open), plus access to the platform's site and `api.github.com`.
 
 ## GitHub auth
 
@@ -55,7 +55,20 @@ Each detector implements two functions: `match(request, page)` spots the verdict
 | CodeChef | `/api/ide/submit?solution_id=<id>`, then `submission-details` and `submission-code` | Built |
 | Codeforces | The public `user.status` API after a submit; source has to come from the submission page | To confirm, the least direct of the five |
 
-Contest submissions are not synced on any platform, so a public repository can't leak answers during a live contest. Codeforces needs the same rule.
+## Past solutions
+
+The background asks each site which problems are solved, and reads the newest accepted solution to each one that isn't saved. The requests are made by the content script in one of the site's tabs, because only the page has the user's sign-in. `src/import/` holds this.
+
+| Platform | List of solved problems | Left out |
+| --- | --- | --- |
+| LeetCode | GraphQL `userProgressQuestionList`, then `questionSubmissionList` and `submissionDetails` for each | Submissions from the last two hours, which may be from a contest |
+| HackerRank | `/rest/contests/master/submissions/` | Contests, including ProjectEuler+ |
+| GeeksforGeeks | `problems/?status=solved`, plus the IDs in `problems/user/solved/` | Contests |
+| CodeChef | The `recent/user` table, by username | Contest answers from the last 14 days, and submissions CodeChef gives no link to |
+
+Past solutions go to GitHub up to 40 to a commit, because one commit each would run into GitHub's hourly limit. New ones always go first.
+
+Contest submissions are not synced as they are made on any platform, so a public repository can't leak answers during a live contest. Codeforces needs the same rule.
 
 ## Repository layout
 

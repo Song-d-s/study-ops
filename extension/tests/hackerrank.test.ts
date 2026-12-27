@@ -39,6 +39,6 @@ test('maps HackerRank data, with a home for problems that have no track', () => 
   assert.deepEqual(map({ slug: 'text-processing-tr-3', track: null, languages: ['bash'] }, 'bash').category, ['Linux Shell', 'Text Processing']);
   assert.deepEqual(map({ slug: 'bash-tutorials---x', track: null, languages: ['bash'] }, 'bash').category, ['Linux Shell', 'Bash']);
   assert.deepEqual(map({ track: null, languages: ['c', 'cpp'] }).category, ['Other', 'General']);
-  assert.throws(() => map({}, 'cobol'), /cobol/);
+  assert.throws(() => map({}, 'hack'), /hack/);
   assert.throws(() => toSubmission('6', { language: 'c' }, { slug: 's', name: 'S' }), /accepted code/);
 });

@@ -90,3 +90,5 @@ dd { margin: 0; color: var(--mute); overflow-wrap: anywhere; }
 [data-platform=gfg] { --brand: light-dark(#2f8d46, #45b862); }
 [data-platform=codechef] { --brand: light-dark(#5b4638, #b99378); }
 @media (max-width: 520px) { .tiles { grid-template-columns: 1fr 1fr; } }
+#earlier { margin-top: 24px; }
+#past { margin-bottom: 12px; }

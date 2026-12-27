@@ -29,5 +29,5 @@ export function toast(text: string, kind: 'ok' | 'warn', link?: string) {
   root.append(style, box);
   document.documentElement.append(host);
   current = host;
-  setTimeout(() => host.remove(), kind === 'ok' ? 6000 : 12000);
+  setTimeout(() => host.remove(), kind === 'ok' ? 10_000 : 20_000);
 }

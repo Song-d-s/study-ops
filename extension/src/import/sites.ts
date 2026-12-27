@@ -1,0 +1,175 @@
+import { read, type Details as ChefDetails, type Get } from '../platforms/codechef.ts';
+import { toSubmission as fromGfg, type Detail, type Listed, type Problem } from '../platforms/gfg.ts';
+import { isAccepted, toSubmission as fromHackerRank, type Challenge, type Result } from '../platforms/hackerrank.ts';
+import { ACCEPTED, QUERY, toSubmission as fromLeetCode, type Details } from '../platforms/leetcode.ts';
+import type { PlatformId, Submission } from '../types.ts';
+import { Halt, type Site } from './tab.ts';
+
+/** A problem the user has solved, before its code is read. */
+export interface Past {
+  /** The problem, as the site's list names it. */
+  problem: string;
+  /** The newest accepted submission, on sites whose list has it. */
+  id?: string;
+}
+export interface Found { submission: Submission; at: number }
+
+export interface Importer {
+  /** Every solved problem, newest first where the site allows it. */
+  list(site: Site): Promise<Past[]>;
+  /** The newest accepted solution. Null if there is none to save, such as one that may belong to a running contest. */
+  read(site: Site, past: Past): Promise<Found | null>;
+  /** The name `list` uses for a problem that is already saved. */
+  problem(submission: Submission): string;
+}
+
+const HOUR = 3_600_000;
+const signIn = (name: string) => new Halt(`Sign in to ${name}, then refresh.`);
+
+async function graphql<T>(site: Site, query: string, variables: object): Promise<T | undefined> {
+  return (await site.json<{ data?: T }>('https://leetcode.com/graphql/', { query, variables }))?.data;
+}
+
+const leetcode: Importer = {
+  problem: s => s.slug,
+
+  async list(site) {
+    const found = new Set<string>();
+    for (let skip = 0; ; skip += 50) {
+      const list = (await graphql<{ userProgressQuestionList: { totalNum: number; questions: { titleSlug: string }[] } | null }>(site,
+        'query studyOpsSolved($filters: UserProgressQuestionListInput) { userProgressQuestionList(filters: $filters) { totalNum questions { titleSlug } } }',
+        { filters: { skip, limit: 50, questionStatus: 'SOLVED' } }))?.userProgressQuestionList;
+      if (!list) throw signIn('LeetCode');
+      for (const q of list.questions) found.add(q.titleSlug);
+      if (!list.questions.length || skip + 50 >= list.totalNum) return [...found].map(problem => ({ problem }));
+    }
+  },
+
+  async read(site, { problem }) {
+    const list = (await graphql<{ questionSubmissionList: { submissions: { id: string; timestamp: string }[] | null } | null }>(site,
+      `query studyOpsAccepted($slug: String!) { questionSubmissionList(questionSlug: $slug, offset: 0, limit: 1, status: ${ACCEPTED}) { submissions { id timestamp } } }`,
+      { slug: problem }))?.questionSubmissionList;
+    const newest = list?.submissions?.[0];
+    if (!newest) throw new Error('LeetCode did not list the submission');
+    const at = Number(newest.timestamp) * 1000;
+    // LeetCode's contests last an hour and a half, and the list doesn't say which submissions were made in one.
+    if (Date.now() - at < 2 * HOUR) return null;
+    const details = (await graphql<{ submissionDetails: Details | null }>(site, QUERY, { id: newest.id }))?.submissionDetails;
+    if (details?.statusCode !== ACCEPTED) throw new Error('LeetCode did not return the accepted code');
+    return { submission: fromLeetCode(newest.id, details), at };
+  },
+};
+
+const RANK = 'https://www.hackerrank.com/rest/contests/master';
+interface RankRow { id: number; status?: string; challenge?: { slug?: string } }
+
+const hackerrank: Importer = {
+  problem: s => s.slug,
+
+  // "master" is the practice area, so contest answers never show up here.
+  async list(site) {
+    const newest = new Map<string, number>();
+    let seen = 0;
+    for (;;) {
+      const page = await site.json<{ models: RankRow[]; total: number }>(`${RANK}/submissions/?offset=${seen}&limit=100`);
+      if (!page?.models.length) break;
+      seen += page.models.length;
+      for (const { id, status, challenge } of page.models) {
+        if (challenge?.slug && status?.startsWith('Accepted')) newest.set(challenge.slug, Math.max(id, newest.get(challenge.slug) ?? 0));
+      }
+      if (seen >= page.total) break;
+    }
+    // HackerRank gives signed-out visitors an empty list instead of an error.
+    if (!seen) throw new Halt('Nothing found. If you have solved problems on HackerRank, sign in there, then refresh.');
+    return [...newest].sort((a, b) => b[1] - a[1]).map(([problem, id]) => ({ problem, id: String(id) }));
+  },
+
+  async read(site, { problem, id }) {
+    const base = `${RANK}/challenges/${encodeURIComponent(problem)}`;
+    const result = (await site.json<{ model: Result & { created_at?: number } }>(`${base}/submissions/${id}`))?.model;
+    if (!result || !isAccepted(result)) return null;
+    const challenge = await site.json<{ model: Challenge }>(base);
+    if (!challenge) throw new Error('HackerRank did not return the problem');
+    return { submission: fromHackerRank(id!, result, challenge.model), at: (Number(result.created_at) || 0) * 1000 };
+  },
+};
+
+const GFG = 'https://practiceapi.geeksforgeeks.org/api/latest/problems';
+
+const gfg: Importer = {
+  problem: s => s.slug,
+
+  async list(site) {
+    const slugs = new Map<number, string>();
+    for (let page: number | null = 1; page; ) {
+      const list: { next: number | null; is_logged_in?: boolean; results: { id: number; slug: string; solved_status?: number }[] } | null =
+        await site.json(`${GFG}/?pageMode=explore&status=solved&page=${page}`);
+      if (!list?.is_logged_in) throw signIn('GeeksforGeeks');
+      for (const p of list.results) if (Number(p.solved_status) === 1) slugs.set(p.id, p.slug);
+      page = list.next;
+    }
+    // That list leaves out some older problems. This one has every ID, but no names.
+    const all = (await site.json<{ solved_problem_ids?: (number | string)[] | null }>(`${GFG}/user/solved/?pageMode=explore`))?.solved_problem_ids ?? [];
+    for (const id of all.map(Number)) {
+      if (slugs.has(id)) continue;
+      const slug = (await site.json<{ results?: Problem }>(`${GFG}/${id}/`))?.results?.slug;
+      if (slug) slugs.set(id, slug);
+    }
+    return [...new Set(slugs.values())].map(problem => ({ problem }));
+  },
+
+  async read(site, { problem }) {
+    const list = (await site.json<{ results?: { submissions?: Listed[] } }>(`${GFG}/${problem}/submissions/user/`))?.results?.submissions;
+    const accepted = list?.find(s => String(s.exec_status) === '1');
+    if (!accepted) throw new Error('GeeksforGeeks no longer lists the submission');
+    const detail = await site.json<Detail & { results?: Detail }>(`${GFG}/submissions/${encodeURIComponent(accepted.submission_id)}/`);
+    const about = await site.json<{ results: Problem }>(`${GFG}/${problem}/`);
+    if (!detail || !about) throw new Error('GeeksforGeeks did not return the accepted code');
+    return { submission: fromGfg(accepted, detail.results ?? detail, about.results), at: 0 };
+  },
+};
+
+const CHEF = 'https://www.codechef.com';
+
+/** Reads the rows of CodeChef's "Recent Activity" table, which only comes as HTML. */
+export function chefRows(html: string): { problem: string; id?: string; accepted: boolean }[] {
+  return html.split(/<tr\b/).flatMap(row => {
+    const problem = /href='[^']*\/problems\/([A-Z0-9_]+)'/.exec(row)?.[1];
+    return problem ? [{ problem, id: /\/viewsolution\/(\d+)/.exec(row)?.[1], accepted: /title='accepted'/.test(row) }] : [];
+  });
+}
+
+const codechef: Importer = {
+  problem: s => s.slug.split('-')[0]!,
+
+  async list(site) {
+    const user = (await site.json<{ user?: { username?: string | null } }>(`${CHEF}/api/contests/PRACTICE/problems/TEST`))?.user?.username;
+    if (!user) throw signIn('CodeChef');
+    const newest = new Map<string, string>();
+    for (let page = 0, pages = 1; page < pages; page++) {
+      const table = await site.json<{ max_page: number; content: string }>(`${CHEF}/recent/user?page=${page}&user_handle=${encodeURIComponent(user)}`);
+      if (!table) break;
+      pages = Number(table.max_page) || 0;
+      for (const { problem, id, accepted } of chefRows(table.content)) {
+        if (accepted && id && Number(id) > Number(newest.get(problem) ?? 0)) newest.set(problem, id);
+      }
+    }
+    return [...newest].sort((a, b) => Number(b[1]) - Number(a[1])).map(([problem, id]) => ({ problem, id }));
+  },
+
+  async read(site, { id }) {
+    const get: Get = async (path, missingOk) => {
+      const reply = await site.json<any>(`${CHEF}/api/${path}`);
+      if (!reply && !missingOk) throw new Error('CodeChef did not return the accepted code');
+      return reply;
+    };
+    const details = (await get<{ data?: ChefDetails }>(`submission-details/${id}`))?.data;
+    if (details?.submitResult?.result_code !== 'accepted') return null;
+    const { isPracticeContest, submissionDate = 0 } = details.other_details ?? {};
+    // CodeChef's longest contests ran for ten days.
+    if (Number(isPracticeContest) !== 1 && Date.now() - submissionDate < 14 * 24 * HOUR) return null;
+    return { submission: await read(get, id!, details), at: submissionDate };
+  },
+};
+
+export const IMPORTERS: Partial<Record<PlatformId, Importer>> = { leetcode, hackerrank, gfg, codechef };

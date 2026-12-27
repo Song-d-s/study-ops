@@ -7,6 +7,7 @@ import { LOGOS } from '../platforms/logos.ts';
 import { load, save } from '../storage.ts';
 import { explain } from '../sync.ts';
 import type { Message } from '../types.ts';
+import { pastSolutions, startImport } from './past.ts';
 
 declare const GITHUB_CLIENT_ID: string;
 declare const GITHUB_APP_SLUG: string;
@@ -43,6 +44,8 @@ async function syncWaiting() {
   await chrome.runtime.sendMessage(message);
 }
 
+const renderPast = pastSolutions($('past'), $<HTMLButtonElement>('refresh'));
+
 let repos: Repo[] = [];
 let installed = true;
 
@@ -60,6 +63,7 @@ async function go(step: Step) {
   finishing = step === 'done';
   if (step === 'where' && (await load('auth'))) $<HTMLFormElement>('where-form').where.value = 'github';
   await save('setup', step);
+  if (step === 'done') void startImport();
   await render();
   $(step).querySelector('h2')!.focus();
 }
@@ -94,12 +98,13 @@ async function render() {
 
   $('progress-title').textContent = solved.length ? 'Your progress' : "You're ready to solve";
   $('progress-text').textContent = solved.length ? solvedSummary(solved)
-    : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself. Refresh any problem pages you already had open.";
+    : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself.";
   $('download').hidden = !solved.length;
   $('github-state').textContent = synced.length ? `${synced.map(p => `${p.name} goes to ${chosen[p.id]}`).join(', ')}.`
     : auth ? 'Connected, but no repository is chosen yet.' : 'Not connected.';
   $('github-change').textContent = synced.length ? 'Change' : auth ? 'Choose repositories' : 'Connect GitHub';
 
+  await renderPast();
   rows.forEach(row => row.update(chosen[row.id]));
   const blocked = await blockedSites();
   $('access').hidden = !blocked.length;

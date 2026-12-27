@@ -36,6 +36,7 @@ const leetcode: Site = (method, path, headers, body) => {
     return json({ state: 'SUCCESS', status_code: s.accepted ? 10 : 11, status_msg: s.accepted ? 'Accepted' : 'Wrong Answer' });
   }
   if (path === '/graphql/') {
+    if (body.variables.filters) return json({ data: { userProgressQuestionList: { totalNum: 0, questions: [] } } });
     // LeetCode only shows a submission's code to its signed-in owner.
     if (headers['x-csrftoken'] !== 'csrf-1' || !String(headers.cookie).includes('LEETCODE_SESSION=s')) return json({}, 403);
     const s = submissions.get(String(body.variables.id))!;
@@ -63,7 +64,7 @@ test('solutions are saved without GitHub, and sync once it is connected', async 
   assert.equal(hub.log.length, 1);
 
   const local = await open(`${browser.extension}/popup.html`);
-  await local.getByText('1 problem solved: LeetCode 1.').waitFor();
+  await local.getByText('1 problem saved: LeetCode 1.').waitFor();
   assert.equal(await local.locator('#waiting').isVisible(), false);
   await local.setViewportSize({ width: 340, height: 300 });
   await shot(local, 'popup-local');
@@ -73,7 +74,7 @@ test('solutions are saved without GitHub, and sync once it is connected', async 
   // The default is this browser only, which is two steps.
   assert.equal(await settings.locator('#steps li:visible').count(), 2);
   await settings.getByRole('button', { name: 'Continue' }).click();
-  await settings.getByText('1 problem solved: LeetCode 1.').waitFor();
+  await settings.getByText('1 problem saved: LeetCode 1.').waitFor();
   await settings.getByText('Not connected.').waitFor();
   await shot(settings, 'settings-local');
   const download = settings.waitForEvent('download');

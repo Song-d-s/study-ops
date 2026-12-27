@@ -22,7 +22,7 @@ for (const browser of ['chrome', 'firefox']) {
     bundle: true,
     format: 'iife',
     target: browser === 'chrome' ? 'chrome123' : 'firefox140',
-    define: { GITHUB_CLIENT_ID: JSON.stringify(clientId), GITHUB_APP_SLUG: JSON.stringify(slug), CONSENT: JSON.stringify(browser === 'firefox' ? SHARED_DATA : []) },
+    define: { GITHUB_CLIENT_ID: JSON.stringify(clientId), GITHUB_APP_SLUG: JSON.stringify(slug), IMPORT_PAUSE: process.env.STUDY_OPS_IMPORT_PAUSE ?? '800', CONSENT: JSON.stringify(browser === 'firefox' ? SHARED_DATA : []) },
     logLevel: 'warning',
   });
   await cp('public', out, { recursive: true });

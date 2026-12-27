@@ -94,7 +94,7 @@ test('the same solution is kept once, and problems are counted once', async () =
   assert.equal(data.solved!.length, 1);
   await sync(submission({ id: '103', code: 'another way' }));
   assert.equal(data.solved!.length, 2);
-  assert.equal(solvedSummary(data.solved!), '1 problem solved: LeetCode 1.');
+  assert.equal(solvedSummary(data.solved!), '1 problem saved: LeetCode 1.');
 });
 
 test('solutions waiting from an earlier version are kept', async () => {

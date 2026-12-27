@@ -67,7 +67,8 @@ try {
   await settings.getByText('Loading your repositories').waitFor({ state: 'hidden' });
   await card('screenshot-3-repositories', 'Your GitHub, your repositories', 'Pick or create one for each site. Files already there are never changed.', await fit(settings, 700), 700);
 
-  await store({ setup: 'done', solved: SOLVED });
+  const all = (total: number) => ({ state: 'done', total, have: total });
+  await store({ setup: 'done', solved: SOLVED, imports: { leetcode: all(2), hackerrank: all(1), gfg: all(1), codechef: all(1) } });
   await settings.reload();
   await settings.locator('#sites a').first().waitFor();
   await card('screenshot-4-progress', 'See how much you’ve solved', 'A count for every site, and a download of all your solutions.', await fit(settings, 700), 700);

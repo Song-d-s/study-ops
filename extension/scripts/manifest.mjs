@@ -1,7 +1,7 @@
 const WHOLE = ['https://leetcode.com/*', 'https://www.hackerrank.com/*', 'https://www.codechef.com/*'];
 const SITES = [...WHOLE, 'https://www.geeksforgeeks.org/*'];
 // Most of geeksforgeeks.org is articles, so the script only runs where problems are.
-const PAGES = [...WHOLE, 'https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'];
+export const PAGES = [...WHOLE, 'https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'];
 
 /** What goes to GitHub, and nowhere else, once someone connects it. Firefox asks about these then, not at install. */
 export const SHARED_DATA = ['authenticationInfo', 'websiteContent'];
@@ -17,7 +17,8 @@ export function manifest(browser, { version, clientId }) {
     action: { default_popup: 'popup.html', default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
     options_ui: { page: 'options.html', open_in_tab: true },
     // Solutions may live only here, so they shouldn't run into the 10 MB limit.
-    permissions: ['storage', 'unlimitedStorage'],
+    // Scripting puts the content script into tabs that were open before the extension was.
+    permissions: ['storage', 'unlimitedStorage', 'scripting'],
     host_permissions: [
       ...SITES,
       'https://api.github.com/*',

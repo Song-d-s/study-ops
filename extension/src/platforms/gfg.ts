@@ -9,8 +9,8 @@ const EXTENSIONS: Record<string, string> = {
   python3: 'py', ruby: 'rb',
 };
 
-interface Listed { submission_id: string; exec_status?: string | number; lang?: string }
-interface Detail { user_code?: string; language?: string }
+export interface Listed { submission_id: string; exec_status?: string | number; lang?: string }
+export interface Detail { user_code?: string; language?: string }
 export interface Problem { slug: string; problem_name: string; difficulty?: string; tags?: { topic_tags?: string[] | null } | null }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));

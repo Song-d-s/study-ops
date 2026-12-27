@@ -18,6 +18,8 @@ npm run build
 
 Setup opens after installing and asks where to save. **Only in this browser** is already chosen, so choose **Continue** and start solving. Submit on any of the four sites, and when it is accepted, the solution is saved in the browser and a message appears in the corner of the page. The extension's popup shows your progress. Contest submissions are not saved.
 
+Finishing setup also brings in what you solved before: your newest accepted solution to each problem, from every site you're signed in to in this browser. **Refresh**, in the popup or Settings, does the same again and only reads what is missing. LeetCode needs two requests per problem at a gentle pace, so 1,000 problems take about half an hour or more. If the browser closes, it carries on next time.
+
 Removing the extension deletes what it saved, so use **Download my solutions** in Settings first.
 
 ### Save to GitHub too (optional)
@@ -54,7 +56,7 @@ The browser test needs Chromium once: `npx playwright-core install chromium`.
 
 ## Add a platform
 
-Write a `Detector` in `src/platforms/`, add its folder rule to `src/layout.ts`, start it in `src/content.ts`, and add the site to `src/platforms/index.ts` and `scripts/manifest.mjs`. Its logo goes in `src/platforms/logos.ts`, with a colour in `src/pages/page.css`.
+Write a `Detector` in `src/platforms/` and an `Importer` for past solutions in `src/import/sites.ts`, add its folder rule to `src/layout.ts`, start it in `src/content.ts`, and add the site to `src/platforms/index.ts` and `scripts/manifest.mjs`. Its logo goes in `src/platforms/logos.ts`, with a colour in `src/pages/page.css`.
 
 ## Publish it
 

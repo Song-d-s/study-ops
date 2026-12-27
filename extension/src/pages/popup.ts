@@ -1,8 +1,11 @@
 import { PLATFORMS, solvedSummary } from '../platforms/index.ts';
 import { load, waiting } from '../storage.ts';
 import type { Message } from '../types.ts';
+import { pastSolutions } from './past.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
+
+const renderPast = pastSolutions($('past'), $('refresh') as HTMLButtonElement);
 
 function row(title: string, note: string, url?: string) {
   const item = document.createElement('li');
@@ -17,6 +20,7 @@ function row(title: string, note: string, url?: string) {
 }
 
 async function render() {
+  await renderPast();
   const [auth, repos, solved, setup, queue] = await Promise.all([load('auth'), load('repos'), load('solved'), load('setup'), waiting()]);
   const targets = PLATFORMS.filter(p => auth && repos[p.id]).map(p => `${p.name} also syncs to ${repos[p.id]}.`);
   $('state').textContent = [solved.length ? solvedSummary(solved) : 'Solve a problem and it will show up here.', ...targets].join('\n');
@@ -25,7 +29,7 @@ async function render() {
   $('queue').replaceChildren(...queue.slice(0, 5).map(s => row(s.submission.title, s.error ?? 'Syncing now')));
   $('recent').hidden = !solved.length;
   $('history').replaceChildren(...solved.slice(-5).reverse().map(s =>
-    row(s.submission.title, `${s.url ? 'On GitHub' : 'Saved in this browser'}, ${new Date(s.at).toLocaleString()}`, s.url ?? s.submission.url)));
+    row(s.submission.title, `${s.url ? 'On GitHub' : 'Saved in this browser'}${s.at ? `, ${new Date(s.at).toLocaleString()}` : ''}`, s.url ?? s.submission.url)));
 }
 
 $('settings').addEventListener('click', () => void chrome.runtime.openOptionsPage());

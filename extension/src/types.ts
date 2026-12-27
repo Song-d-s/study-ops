@@ -35,4 +35,9 @@ export type SyncResult =
   /** Kept in this browser, and waiting for another try at GitHub. */
   | { status: 'failed'; message: string };
 
-export type Message = { type: 'sync'; submission: Submission } | { type: 'retry' };
+/** `import` brings in past solutions from every site, and `stop` ends that. */
+export type Message = { type: 'sync'; submission: Submission } | { type: 'retry' } | { type: 'import' } | { type: 'stop' };
+
+/** The background asks a coding site's own tab to make a request, so it is made with the user's sign-in there. */
+export type PageRequest = { type: 'ping' } | { type: 'fetch'; url: string; body?: string };
+export interface PageReply { status: number; text: string }
