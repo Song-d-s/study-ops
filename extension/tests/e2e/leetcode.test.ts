@@ -105,11 +105,16 @@ test('an accepted submission syncs by itself, and the same code again does not',
   const commits = hub.log.length;
   await submit(problem, { code: `${CODE}\n# v2`, accepted: true });
   await synced(problem, 'Synced to octo/leetcode-ops');
+  const card = toast(problem);
+  for (const text of ['Solved and saved', '1. Two Sum', 'LeetCode', 'Python']) await card.getByText(text, { exact: true }).waitFor();
+  assert.match(await card.getByRole('link', { name: 'View' }).getAttribute('href') ?? '', /^https:\/\/github\.com\/octo\/leetcode-ops\/blob\//);
   await shot(problem, 'toast');
   assert.equal(hub.files['Solutions/0001-two-sum/0001-two-sum_3.py'], `${CODE}\n# v2`);
   await submit(problem, { code: CODE, accepted: true });
   await synced(problem, 'Already in octo/leetcode-ops');
   assert.equal(hub.log.length, commits + 1);
+  await card.getByRole('button', { name: 'Close' }).click();
+  assert.equal(await card.count(), 0);
 });
 
 test('syncs submissions judged through the newer address', async () => {

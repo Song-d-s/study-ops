@@ -14,7 +14,7 @@ export const EXTENSION = new URL('../../.test-build/chrome', import.meta.url).pa
 export interface Reply { status: number; type?: string; cookies?: string[]; headers?: Record<string, string>; body: string }
 export type Site = (method: string, path: string, headers: IncomingHttpHeaders, body: any) => Reply;
 export const json = (value: unknown, status = 200): Reply => ({ status, body: JSON.stringify(value) });
-export const toast = (page: Page) => page.locator('study-ops-toast div');
+export const toast = (page: Page) => page.locator('study-ops-toast [role=status]');
 
 /** Waits for a sync message. macOS runs the extension's background worker at low priority, so on a busy Mac a sync can take over 30 seconds. */
 export async function synced(page: Page, text: string) {

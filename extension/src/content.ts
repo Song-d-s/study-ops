@@ -3,7 +3,7 @@ import { gfg } from './platforms/gfg.ts';
 import { hackerrank } from './platforms/hackerrank.ts';
 import { leetcode } from './platforms/leetcode.ts';
 import { toast } from './toast.ts';
-import type { Detector, Message, PageReply, PageRequest, SyncResult } from './types.ts';
+import type { Detector, Message, PageReply, PageRequest, Submission, SyncResult } from './types.ts';
 
 // The page's own requests show up here as they finish, so nothing on the page is changed or intercepted.
 function watch(detector: Detector) {
@@ -26,23 +26,27 @@ async function sync(detector: Detector, id: string, request: URL) {
     const message: Message = { type: 'noticed', platform: detector.id, note: text };
     if (chrome.runtime?.id) void chrome.runtime.sendMessage(message).catch(() => {});
   };
+  let submission: Submission | undefined;
   try {
     note('Waiting for the verdict.');
-    const submission = await detector.resolve(id, request);
-    if (!submission || typeof submission === 'string') return note(submission || 'Not accepted, so not saved.');
+    const verdict = await detector.resolve(id, request);
+    if (!verdict || typeof verdict === 'string') return note(verdict || 'Not accepted, so not saved.');
+    submission = verdict;
     // GitHub can take a few seconds, so say right away that it was noticed.
-    toast('Accepted. Saving…', 'ok');
+    toast({ kind: 'saving', heading: 'Accepted. Saving…', submission });
     const message: Message = { type: 'sync', submission };
     const result = (await chrome.runtime.sendMessage(message)) as SyncResult;
     note('message' in result ? result.message : `${result.status === 'synced' ? 'Synced to' : 'Already in'} ${result.repo}`);
-    if (result.status === 'synced') toast(`Synced to ${result.repo}`, 'ok', result.url);
-    else if (result.status === 'duplicate') toast(`Already in ${result.repo}`, 'ok', result.url);
-    else toast(result.message, result.status === 'saved' ? 'ok' : 'warn');
+    if ('url' in result) {
+      const [heading, text] = result.status === 'synced' ? ['Solved and saved', `Synced to ${result.repo}`] : ['Solved again', `Already in ${result.repo}`];
+      toast({ kind: 'ok', heading, submission, text, detail: result.path.slice(0, result.path.lastIndexOf('/')), link: result.url });
+    } else if (result.status === 'saved') toast({ kind: 'ok', heading: 'Solved and saved', submission, text: result.message, detail: 'Only in this browser' });
+    else toast({ kind: 'warn', heading: result.message.startsWith('Not saved') ? 'Not saved' : 'Not on GitHub yet', submission, text: result.message });
   } catch (error) {
     note(`Not saved: ${error instanceof Error ? error.message : String(error)}`);
     // The extension was updated or reloaded while this tab stayed open.
-    if (!chrome.runtime?.id) toast('study-ops was updated. Reload this page, then submit again to save it.', 'warn');
-    else toast(`Not saved: ${error instanceof Error ? error.message : String(error)}`, 'warn');
+    if (!chrome.runtime?.id) toast({ kind: 'warn', heading: 'Not saved', submission, text: 'study-ops was updated. Reload this page, then submit again to save it.' });
+    else toast({ kind: 'warn', heading: 'Not saved', submission, text: error instanceof Error ? error.message : String(error) });
   }
 }
 

@@ -4,7 +4,8 @@ import { commitSubmission } from '../src/github/api.ts';
 import { currentToken, finishDeviceFlow } from '../src/github/auth.ts';
 import { solvedSummary } from '../src/platforms/index.ts';
 import { waiting, type Solved } from '../src/storage.ts';
-import { migrate, retry, sync } from '../src/sync.ts';
+import { addPast, migrate, retry, sync } from '../src/sync.ts';
+import type { Submission } from '../src/types.ts';
 import { FakeGitHub } from './fake-github.ts';
 import { submission, useFakeGitHub, useFakeStorage } from './helpers.ts';
 
@@ -187,4 +188,23 @@ test('two sites that share a repository each get a folder', async () => {
   await sync(submission());
   await sync(submission({ platform: 'codechef', number: null, slug: 'TEST' }));
   assert.deepEqual(Object.keys(hub.files).filter(f => f.endsWith('.py')), ['LeetCode/0001-two-sum/0001-two-sum_1.py', 'CodeChef/TEST/TEST_1.py']);
+});
+
+test('past solutions from every site go into that site\'s folder of a shared repository', async () => {
+  const hub = new FakeGitHub({ 'README.md': 'mine', 'Solutions/0009-old/README.md': 'x' });
+  useFakeGitHub(hub);
+  const r = hub.repo;
+  useFakeStorage({ ...ready(hub), repos: { leetcode: r, hackerrank: r, gfg: r, codechef: r } });
+  const from = (over: Partial<Submission>) => [1, 2].map(n => ({ at: n, submission: submission({ number: null, ...over, id: String(n), slug: `${over.slug}${over.platform === 'codechef' ? '' : '-'}${n}${over.platform === 'gfg' ? '-x' : ''}`, code: `${n}` }) }));
+  await addPast([
+    ...[1, 2].map(n => ({ at: n, submission: submission({ id: String(n), number: n, slug: `p${n}`, code: `${n}` }) })),
+    ...from({ platform: 'hackerrank', slug: 'hr', category: ['Algorithms', 'Warmup'] }),
+    ...from({ platform: 'gfg', slug: 'gg', topics: ['Arrays'] }),
+    ...from({ platform: 'codechef', slug: 'CC' }),
+  ]);
+  await retry();
+  const solutions = Object.keys(hub.files).filter(f => f.endsWith('.py')).map(f => f.slice(0, f.lastIndexOf('/'))).sort();
+  assert.deepEqual(solutions, ['CodeChef/CC1', 'CodeChef/CC2', 'GeeksforGeeks/Arrays/gg-1-x', 'GeeksforGeeks/Arrays/gg-2-x',
+    'HackerRank/Algorithms/Warmup/hr-1', 'HackerRank/Algorithms/Warmup/hr-2', 'LeetCode/0001-p1', 'LeetCode/0002-p2']);
+  assert.equal(hub.files['Solutions/0009-old/README.md'], 'x');
 });
