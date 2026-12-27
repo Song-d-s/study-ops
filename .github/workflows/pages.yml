@@ -30,13 +30,9 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci
-      # The newest published desktop release. With none, the Downloads page says "Coming soon".
+      # The newest published desktop release, or nothing before the first one. Set by downloads-page.yml.
       - name: Find the desktop release
-        run: |
-          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq 'map(.tagName | select(startswith("desktop-v"))) | .[0] // ""')
-          echo "VITE_DESKTOP_RELEASE=$tag" >> "$GITHUB_ENV"
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: echo "VITE_DESKTOP_RELEASE=$(jq -r '.desktop // ""' src/data/releases.json)" >> "$GITHUB_ENV"
       - run: npm run build
       # The desktop app downloads this when someone checks for new solutions. Its date is the newest commit's,
       # because the checkout above has no history.

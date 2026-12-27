@@ -3,6 +3,7 @@ import AppIcon, { type AppIconId } from './AppIcon';
 import Logo from './Logo';
 import { useInView } from '../lib/hooks';
 import { tilt } from '../lib/tilt';
+import { APP_VERSION, EXT_VERSION } from '../data/site';
 import { to } from '../lib/url';
 
 const at = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -59,8 +60,8 @@ const Extension = () => (
 
 const WAYS: { id: string; title: string; text: string; state: string; live?: boolean; icons?: AppIconId[]; link: [string, string]; scene: ReactNode }[] = [
   { id: 'web', title: 'Website', text: 'Search and study every solution, with the code ready to copy.', state: 'You’re looking at it', live: true, link: ['Browse solutions', to('#solutions')], scene: <Website /> },
-  { id: 'app', title: 'Desktop app', text: 'The same library offline on macOS and Windows.', state: 'Coming soon', icons: ['mac', 'windows'], link: ['See the desktop app', to('downloads/')], scene: <Desktop /> },
-  { id: 'ext', title: 'Sync extensions', text: 'Commits your accepted submissions to your own GitHub repository.', state: 'Coming soon', icons: ['chrome', 'firefox', 'edge', 'safari'], link: ['See the extensions', to('downloads/')], scene: <Extension /> },
+  { id: 'app', title: 'Desktop app', text: 'The same library offline on macOS and Windows.', state: APP_VERSION ? 'Free beta' : 'Coming soon', live: !!APP_VERSION, icons: ['mac', 'windows'], link: ['See the desktop app', to('downloads/')], scene: <Desktop /> },
+  { id: 'ext', title: 'Sync extensions', text: 'Commits your accepted submissions to your own GitHub repository.', state: EXT_VERSION ? 'Free for Chrome and Edge' : 'Coming soon', live: !!EXT_VERSION, icons: ['chrome', 'firefox', 'edge', 'safari'], link: ['See the extensions', to('downloads/')], scene: <Extension /> },
 ];
 
 // Three looping scenes, drawn in code so they stay sharp, follow the theme and weigh almost nothing.

@@ -1,11 +1,27 @@
 import AppIcon from '../components/AppIcon';
 import AppPreview from '../components/AppPreview';
 import Machine from '../components/Machine';
-import { AI_POINTS, APP_VERSION, BROWSERS, RELEASE_PAGE, REPO, SYNC_STEPS, SYSTEMS, TOTAL, download } from '../data/site';
+import notes from '../data/generated/notes.json';
+import { AI_POINTS, APP_VERSION, BROWSERS, EXT_RELEASE_PAGE, EXT_VERSION, RELEASE_PAGE, REPO, SYNC_STEPS, SYSTEMS, TOTAL, download, extDownload } from '../data/site';
 import { browserName, useInBrowser, useOS } from '../lib/hooks';
 import { to } from '../lib/url';
 
 const SOON = 'Coming soon';
+
+type Notes = { version: string; intro: string; items: string[] } | null;
+const NOTES = notes as { desktop: Notes; extension: Notes };
+
+/** What's new in a release: the same words as its notes on GitHub, and the same layout for every app. */
+function WhatsNew({ notes: n, page }: { notes: Notes; page: string }) {
+  return n && (
+    <details className="dl-help" open>
+      <summary>What's new in {n.version}</summary>
+      <p>{n.intro}</p>
+      <ul>{n.items.map(t => <li key={t}>{t.split('**').map((s, i) => (i % 2 ? <b key={i}>{s}</b> : s))}</li>)}</ul>
+      <p><a href={page}>Full release notes on GitHub</a></p>
+    </details>
+  );
+}
 
 export default function Downloads() {
   const { os, arch } = useOS();
@@ -51,6 +67,7 @@ export default function Downloads() {
             </div>
           ))}
         </div>
+        <WhatsNew notes={NOTES.desktop} page={RELEASE_PAGE} />
         {APP_VERSION && (
           <details className="dl-help" open>
             <summary>Opening it the first time</summary>
@@ -71,6 +88,7 @@ export default function Downloads() {
             <h2>Solve it once. Keep it in your repository.</h2>
             <p className="lead">The browser extension saves each accepted submission to your own GitHub repository.</p>
             <ol className="dl-steps">{SYNC_STEPS.map(t => <li key={t}>{t}</li>)}</ol>
+            {EXT_VERSION && <p className="fine">Version {EXT_VERSION}, free. <a href={EXT_RELEASE_PAGE}>Release notes</a></p>}
           </div>
           <div className="dl-sync" role="img" aria-label="Example: an accepted submission becomes a commit in your GitHub repository">
             <div className="ds-page" aria-hidden="true">
@@ -89,12 +107,20 @@ export default function Downloads() {
             <li key={b.id} className={b.id === br ? 'mine' : ''}>
               <AppIcon id={b.id} />
               <h3>{b.name}</h3>
-              <p>{b.text}</p>
-              <span className="dl-soon">{SOON}</span>
+              <p>{EXT_VERSION && b.zip ? 'From a ZIP file for now. The store version is coming.' : b.text}</p>
+              {EXT_VERSION && b.zip ? <a className="btn ghost" href={extDownload(b.zip)} aria-label={`Download for ${b.name}`}>Download .zip</a> : <span className="dl-soon">{SOON}</span>}
               {b.id === br && <em className="dl-you">Your browser</em>}
             </li>
           ))}
         </ul>
+        <WhatsNew notes={NOTES.extension} page={EXT_RELEASE_PAGE} />
+        {EXT_VERSION && (
+          <details className="dl-help" open>
+            <summary>Installing it in Chrome or Edge</summary>
+            <p>It isn't in the stores yet, so it takes a few steps. Unzip the file into a folder you will keep. Open <b>chrome://extensions</b> or <b>edge://extensions</b>, turn on <b>Developer mode</b>, choose <b>Load unpacked</b> and pick that folder.</p>
+            <p><b>To update:</b> unzip the new version over the same folder and press the reload button on that page. Don't remove the extension first, because that deletes the solutions it saved.</p>
+          </details>
+        )}
       </div></section>
 
       <section className="band"><div className="wrap dl-ai">
