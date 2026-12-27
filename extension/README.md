@@ -61,3 +61,17 @@ Write a `Detector` in `src/platforms/` and an `Importer` for past solutions in `
 ## Publish it
 
 The store text, images, permission reasons and steps are in [store](store/README.md). `npm run package` makes a ZIP for each store.
+
+### On GitHub Releases
+
+1. Set the version in `package.json` and `package-lock.json`, and add its section to [CHANGELOG.md](CHANGELOG.md). Merge to `main`.
+2. Tag that commit and push the tag:
+
+   ```sh
+   git tag extension-v0.1.4 && git push origin extension-v0.1.4
+   ```
+
+3. GitHub Actions tests and builds it, and attaches the ZIPs to a **draft** release. Its notes are that section plus [INSTALL.md](INSTALL.md).
+4. Try the Chrome ZIP, then publish the draft.
+
+To build without releasing, run the "Browser extension release" workflow by hand.

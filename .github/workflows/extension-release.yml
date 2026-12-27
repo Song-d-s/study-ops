@@ -1,0 +1,65 @@
+name: Browser extension release
+
+# Push a tag such as extension-v0.1.4 to build the ZIPs and attach them to a draft release.
+# Run it by hand to only build them: they are kept with the run for a few days.
+on:
+  push:
+    tags: ['extension-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+      # Also checks the tag, before anything takes time.
+      - name: Write the release notes
+        run: node scripts/release-notes.mjs "${{ github.ref_type == 'tag' && github.ref_name || '' }}" > "$RUNNER_TEMP/NOTES.md"
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run package
+      - run: npm run lint:firefox
+      # The same names every time, so the Downloads page can link to them. GitHub adds the source itself.
+      - name: Collect the ZIPs
+        run: |
+          mkdir release
+          cp dist/packages/study-ops-sync-{chrome,edge,firefox}.zip release/
+          (cd release && sha256sum -- * > SHA256SUMS.txt)
+          cp "$RUNNER_TEMP/NOTES.md" release/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: study-ops-sync
+          path: extension/release/*
+          if-no-files-found: error
+          retention-days: 5
+
+  draft:
+    name: Draft release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: study-ops-sync
+          path: release
+      - run: |
+          mv release/NOTES.md NOTES.md
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "study-ops sync ${GITHUB_REF_NAME#extension-v}" --notes-file NOTES.md release/*
+        env:
+          GH_TOKEN: ${{ github.token }}
