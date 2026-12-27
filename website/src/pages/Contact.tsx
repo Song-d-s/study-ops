@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTACT, REPO, TAB_LABELS } from '../data/site';
-import { sendContact } from '../lib/contact';
+import { MAX_MESSAGE, MIN_MESSAGE, sendContact } from '../lib/contact';
 import { to } from '../lib/url';
 
 type Field = { id: string; label: string; required?: string; placeholder?: string; url?: boolean; options?: string[] };
@@ -52,7 +52,7 @@ const REASONS: Reason[] = [
     id: 'other', title: 'Something else', text: 'Anything that does not fit the others.',
     icon: <><circle cx="12" cy="12" r="8.5" /><path d="M8.2 12v.1M12 12v.1M15.8 12v.1" /></>,
     subject: 'Hello', heading: 'How can we help?',
-    msgLabel: 'Message', msgHint: 'Write as much or as little as you like.', fields: [],
+    msgLabel: 'Message', msgHint: 'A sentence or two is plenty.', fields: [],
   },
 ];
 
@@ -99,7 +99,10 @@ export default function Contact() {
     }
     if (!v.name.trim()) errs.name = 'Add your name.';
     if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) errs.email = 'Add a valid email so we can reply.';
-    if (!v.msg.trim()) errs.msg = 'Write a short message.';
+    const length = v.msg.trim().length;
+    if (!length) errs.msg = 'Write a short message.';
+    else if (length < MIN_MESSAGE) errs.msg = `Add a little more detail: at least ${MIN_MESSAGE} characters.`;
+    else if (length > MAX_MESSAGE) errs.msg = `Keep it under ${MAX_MESSAGE} characters.`;
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setState('sending');
