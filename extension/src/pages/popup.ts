@@ -2,6 +2,7 @@ import { PLATFORMS, solvedSummary } from '../platforms/index.ts';
 import { load, waiting } from '../storage.ts';
 import type { Message } from '../types.ts';
 import { pastSolutions } from './past.ts';
+import { showUpdates } from './update.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -47,3 +48,4 @@ $('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
 // Progress changes every second or so, and doesn't need everything else drawn again.
 chrome.storage.onChanged.addListener(changes => void (Object.keys(changes).join() === 'imports' ? renderPast() : render()));
 void render();
+void showUpdates();

@@ -3,7 +3,13 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>study-ops sync</title><link rel="stylesheet" href="page.css"></head>
 <body>
 <main>
-  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1><small id="version" class="mute"></small></header>
+  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1><small id="version" class="mute"></small><button id="update-check" class="link" type="button" hidden>Check for updates</button></header>
+  <section id="update" role="status" hidden>
+    <h2 id="update-title"></h2>
+    <p id="update-text"></p>
+    <a id="update-get" class="button" target="_blank" rel="noopener">Get the update</a>
+    <button id="update-reload" type="button">Reload</button>
+  </section>
 
   <section id="access" hidden>
     <h2>Allow access to your coding sites</h2>

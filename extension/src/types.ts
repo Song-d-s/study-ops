@@ -35,6 +35,9 @@ export type SyncResult =
   /** Kept in this browser, and waiting for another try at GitHub. */
   | { status: 'failed'; message: string };
 
+/** The background's answer to `sync`. `update` is a newer version of the extension, if there is one. */
+export type SyncReply = SyncResult & { update?: string | undefined };
+
 /** `import` brings in past solutions from one site, or every site if none is named. `stop` ends that. */
 export type Message = { type: 'sync'; submission: Submission } | { type: 'retry' } | { type: 'noticed'; platform: PlatformId; note: string } | { type: 'import' | 'stop'; platform?: PlatformId | undefined };
 

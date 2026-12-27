@@ -1,6 +1,7 @@
 import { PLATFORMS } from './platforms/index.ts';
 import { LOGOS } from './platforms/logos.ts';
 import type { Submission } from './types.ts';
+import { DOWNLOADS } from './update.ts';
 
 const CSS = `
   :host { color-scheme: light dark; --ink: light-dark(#151833, #e9eaf6); --mute: light-dark(#5a6080, #9aa1bf); --line: light-dark(#dcdff0, #343c5e);
@@ -31,6 +32,7 @@ const CSS = `
   .topics { margin-top: 8px; font-size: 13px; color: var(--mute); }
   header + footer { margin-top: 8px; }
   footer { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); background: light-dark(#fafaff, #11162a); font-size: 13px; }
+  .update { background: var(--soft); }
   .where { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .where small { display: block; font-size: 12px; color: var(--mute); }
   a { flex: none; color: var(--link); font-weight: 600; text-decoration: none; }
@@ -62,6 +64,8 @@ export interface Notice {
   text?: string | undefined;
   detail?: string | undefined;
   link?: string | undefined;
+  /** A newer version of the extension, if there is one. */
+  update?: string | undefined;
 }
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
@@ -101,7 +105,7 @@ let host: HTMLElement | undefined;
 let timer: ReturnType<typeof setTimeout>;
 
 /** Shows a card in the corner of the page, isolated from the page's own styles. A new one takes the place of the last. */
-export function toast({ kind, heading, submission, text, detail, link }: Notice) {
+export function toast({ kind, heading, submission, text, detail, link, update }: Notice) {
   const replaces = host?.isConnected;
   if (!replaces) {
     host = document.createElement('study-ops-toast');
@@ -124,6 +128,10 @@ export function toast({ kind, heading, submission, text, detail, link }: Notice)
     const footer = make('footer', '', where);
     if (link) footer.append(Object.assign(make('a', '', 'View'), { href: link, target: '_blank', rel: 'noopener' }));
     card.append(footer);
+  }
+  if (update) {
+    const get = Object.assign(make('a', '', 'Update'), { href: DOWNLOADS, target: '_blank', rel: 'noopener' });
+    card.append(make('footer', 'update', make('div', 'where', `study-ops ${update} is out`), get));
   }
   const style = make('style');
   style.textContent = CSS;

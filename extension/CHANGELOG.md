@@ -2,6 +2,13 @@
 
 What changed in each version of the browser extension. A release on GitHub and the website show its version's part, so every release needs one: an opening sentence, then a list.
 
+## 0.1.5
+
+The extension now tells you when there is a newer version.
+
+- **Says when an update is out**, on its toolbar icon, in its window and settings, and when it saves a solution. It checks about once a day, and you can check whenever you like.
+- **Finishes the update with one button.** Unzip the new version over the same folder, then press **Reload** in the extension. Your solutions and settings stay.
+
 ## 0.1.4
 
 The first public release.

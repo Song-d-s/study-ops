@@ -16,6 +16,8 @@ export class FakeGitHub {
   canCreate = true;
   isPrivate = true;
   repo: string;
+  /** What study-ops itself has released. Anyone may ask for this, without a token. */
+  releases: unknown[] = [];
   readonly calls: string[] = [];
   /** Runs just before the branch moves, to act as someone else pushing. */
   beforeUpdate?: () => void;
@@ -60,6 +62,10 @@ export class FakeGitHub {
   }
 
   handle(method: string, path: string, authorization: string | null, body: any): { status: number; json: unknown } {
+    if (path.startsWith('/repos/ops-universe-hq/study-ops/releases')) {
+      if (authorization) throw new Error('The update check must not send the token');
+      return { status: 200, json: this.releases };
+    }
     this.calls.push(`${method} ${path}`);
     const fail = (status: number, message: string) => ({ status, json: { message } });
     if (authorization !== `Bearer ${this.token}`) return fail(401, 'Bad credentials');

@@ -20,6 +20,7 @@ It makes these requests while you are signed in to the site, so your browser sen
 
 - the solutions above and when they were saved
 - your settings, such as which repository each site uses
+- when it last checked for a newer version, and what that version was
 - how many problems each site says you have solved
 - which site your last submission was on, when, and whether it was saved
 - if you connect GitHub: your GitHub username and an access token, which lets the extension work without asking you to sign in each time
@@ -28,13 +29,15 @@ This stays in the extension's own storage in this browser. It is not separately 
 
 ## What it sends, and to whom
 
-**Nothing leaves your browser unless you connect GitHub.** If you do:
+**Your solutions and settings never leave your browser unless you connect GitHub.** If you do:
 
 - signing in happens on GitHub's own page, even with Google, so the extension never sees a password
 - your code and the problem details go straight to GitHub, into the repository you picked for that site
 - the token goes to GitHub with each request, to prove it's you
 
 If the repository is public, anyone can read what is saved there. GitHub handles this data under [its privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Nothing is sent to anyone else.
+
+If you installed the extension from a ZIP file, it also asks GitHub about once a day whether there is a newer version, whether or not you connected GitHub. The request has no account, token or solution in it. As with any request, GitHub can see your IP address and browser. Copies from a browser's store don't do this, because the browser updates them.
 
 ## Deleting it
 
