@@ -1,4 +1,6 @@
+import { ON_SALE, type PaidPlan } from './payments';
 import { PROBLEMS } from './problems';
+import releases from './releases.json';
 import { to } from '../lib/url';
 import type { Lang, Origin, Platform, PlatformId } from './types';
 
@@ -27,22 +29,29 @@ export const ORIGINS: Record<Origin, string> = {
 };
 export const TIME = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²) or more'];
 
-export const BROWSERS: { id: 'chrome' | 'firefox' | 'edge' | 'safari'; name: string; text: string }[] = [
-  { id: 'chrome', name: 'Chrome', text: 'From the Chrome Web Store. Also for other Chromium browsers.' },
+// The newest release of each app, kept up to date by .github/workflows/downloads-page.yml. Null before the first one.
+const { desktop: RELEASE, extension: EXT_RELEASE } = releases as { desktop: string | null; extension: string | null };
+const releasePage = (tag: string | null) => `${REPO}/releases/tag/${tag}`;
+const asset = (tag: string | null, file: string) => `${REPO}/releases/download/${tag}/${file}`;
+export const EXT_VERSION = EXT_RELEASE?.replace('extension-v', '');
+export const EXT_RELEASE_PAGE = releasePage(EXT_RELEASE);
+export const extDownload = (file: string) => asset(EXT_RELEASE, file);
+// A browser with a `zip` can keep an extension installed from a file. Firefox and Safari only take one from their stores.
+export const BROWSERS: { id: 'chrome' | 'firefox' | 'edge' | 'safari'; name: string; text: string; zip?: string }[] = [
+  { id: 'chrome', name: 'Chrome', text: 'From the Chrome Web Store. Also for other Chromium browsers.', zip: 'study-ops-sync-chrome.zip' },
   { id: 'firefox', name: 'Firefox', text: 'From Firefox Add-ons, on macOS, Windows and Linux.' },
-  { id: 'edge', name: 'Edge', text: 'From the Edge Add-ons store, on macOS and Windows.' },
+  { id: 'edge', name: 'Edge', text: 'From the Edge Add-ons store, on macOS and Windows.', zip: 'study-ops-sync-edge.zip' },
   { id: 'safari', name: 'Safari', text: 'From the App Store, on a Mac. Planned after the other three.' },
 ];
 export const SYNC_STEPS = [
-  'Connect your GitHub account and pick the repository to sync to.',
-  'Solve problems on LeetCode, GeeksforGeeks, HackerRank, Codeforces or CodeChef as you normally do.',
-  'Each accepted submission is committed to your repository, one folder per problem with your code and a link back to the problem.',
+  'Connect your GitHub account and pick the repository to sync to. Or keep everything in your browser, with no account.',
+  'Solve problems on LeetCode, GeeksforGeeks, HackerRank or CodeChef as you normally do. What you solved before is brought in too.',
+  'Each accepted submission is committed to your repository, one folder per problem under its site, with your code and a link back to the problem.',
 ];
-// The newest desktop release, or undefined before the first one. File names are set by .github/workflows/desktop-release.yml.
-const RELEASE = import.meta.env.VITE_DESKTOP_RELEASE || undefined;
+// File names are set by .github/workflows/desktop-release.yml.
 export const APP_VERSION = RELEASE?.replace('desktop-v', '');
-export const RELEASE_PAGE = `${REPO}/releases/tag/${RELEASE}`;
-export const download = (asset: string) => `${REPO}/releases/download/${RELEASE}/${asset}`;
+export const RELEASE_PAGE = releasePage(RELEASE);
+export const download = (file: string) => asset(RELEASE, file);
 // Matches the build table in the desktop app's PLAN.md.
 export const SYSTEMS: { id: 'mac' | 'windows'; name: string; needs: string; builds: { id: string; name: string; note: string; file: string; asset: string }[] }[] = [
   { id: 'mac', name: 'macOS', needs: 'Two builds, so each download stays small.', builds: [
@@ -65,23 +74,24 @@ export const AI_POINTS: [string, string][] = [
 // Teams is per person.
 export type Currency = 'USD' | 'INR';
 export type Price = { month: number; year?: number };
-export type Tier = { name: string; for: string; pick?: boolean; perPerson?: boolean; prices: Record<Currency, Price>; cta: { label: string; href: string }; items: string[] };
+export type Tier = { id: 'free' | PaidPlan; name: string; for: string; pick?: boolean; perPerson?: boolean; prices: Record<Currency, Price>; cta: { label: string; href: string }; items: string[] };
 export const TIERS: Tier[] = [
-  { name: 'Free', for: 'For everyone', prices: { USD: { month: 0 }, INR: { month: 0 } }, cta: { label: 'Browse solutions', href: to('#solutions') }, items: ['Browse and search every solution', 'All filters and problem pages', 'Basic GitHub sync from the browser extension', 'Desktop app, free during the beta'] },
-  { name: 'Pro', for: 'For people practising every day', pick: true, prices: { USD: { month: 4, year: 40 }, INR: { month: 149, year: 1199 } }, cta: { label: 'Ask about Pro', href: to('contact/') }, items: ['Everything in Free', 'AI assistant, using your own API key and choice of model', 'Progress dashboard across all five platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
-  { name: 'Teams', for: 'For colleges and bootcamps', perPerson: true, prices: { USD: { month: 3, year: 30 }, INR: { month: 99, year: 990 } }, cta: { label: 'Talk to us', href: to('contact/') }, items: ['Everything in Pro for every member, including the AI assistant', 'Shared problem lists and assignments', 'Class progress at a glance', 'Admin and seat management'] },
+  { id: 'free', name: 'Free', for: 'For everyone', prices: { USD: { month: 0 }, INR: { month: 0 } }, cta: { label: 'Browse solutions', href: to('#solutions') }, items: ['Browse and search every solution', 'All filters and problem pages', 'Basic GitHub sync from the browser extension', 'Desktop app, free during the beta'] },
+  { id: 'pro', name: 'Pro', for: 'For people practising every day', pick: true, prices: { USD: { month: 4, year: 40 }, INR: { month: 149, year: 1199 } }, cta: { label: 'Ask about Pro', href: to('contact/') }, items: ['Everything in Free', 'AI assistant, using your own API key and choice of model', 'Progress dashboard across your platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
+  { id: 'teams', name: 'Teams', for: 'For colleges and bootcamps', perPerson: true, prices: { USD: { month: 3, year: 30 }, INR: { month: 99, year: 990 } }, cta: { label: 'Talk to us', href: to('contact/') }, items: ['Everything in Pro for every member, including the AI assistant', 'Shared problem lists and assignments', 'Class progress at a glance', 'Admin and seat management'] },
 ];
 export const TRIAL_DAYS = 14; // free trial of Pro
 export const FAQ: [string, string][] = [
   ['Is the library really free?', 'Yes. Every solution, filter and problem page is free to browse, and the project is open source under the MIT license.'],
-  ['Can I buy Pro or Teams today?', 'Not yet. These are the launch prices. Until then you can ask us about either plan from the Contact page.'],
-  ['Is there a free trial of Pro?', `Pro will start with a ${TRIAL_DAYS}-day free trial once it goes on sale. You can’t start it yet.`],
+  ['Can I buy Pro or Teams today?', ON_SALE ? 'Yes. Choose a plan above. Dodo Payments handles the checkout, tax and receipts.' : 'Not yet. These are the launch prices. Until then you can ask us about either plan from the Contact page.'],
+  ...(ON_SALE ? [['How can I pay?', 'By card anywhere, or by UPI in India. PayPal and Google Pay are offered in many other countries.'] as [string, string]] : []),
+  ['Is there a free trial of Pro?', ON_SALE ? `Yes. Pro starts with a ${TRIAL_DAYS}-day free trial.` : `Pro will start with a ${TRIAL_DAYS}-day free trial once it goes on sale. You can’t start it yet.`],
   ['Is there a student price?', 'There’s no separate student plan, and nothing to prove. We keep prices low instead, and lowest in India, so students there pay a fair price without a college email or ID.'],
   ['Is the desktop app free?', 'Yes. It will launch as a free beta for macOS and Windows.'],
   ['What does the AI assistant cost?', 'It is included in Pro and Teams. You use your own API key, so your AI provider bills you separately for what you use.'],
   ['Does the AI assistant submit answers for me?', 'No. It gives you a worked solution to read and learn from. It never submits anything for you.'],
   ['Why do I see prices in rupees or dollars?', 'Visitors in India see rupee prices and everyone else sees US dollars. The page works it out from the time zone set on your device, and nothing is sent anywhere.'],
-  ['Which platforms are covered?', `${COVERED} today. ${and(PLATFORMS.filter(p => p.soon).map(p => p.name))} are coming.`],
+  ['Which platforms are covered?', `${COVERED}. We’ll add more once their solutions are ready.`],
   ['Can I add a problem or a solution?', 'Yes. Use Submit a problem, with or without a solution. Each one is reviewed before it goes on the site.'],
 ];
 // Email and social links are still to be added by the project owner.

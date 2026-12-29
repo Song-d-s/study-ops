@@ -1,10 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
+import { readReturn } from './lib/checkout';
 import { seed } from './lib/solution';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import './styles.css';
+
+readReturn();
 
 // Built pages already hold their HTML, and a problem page its code too, so React takes them over.
 // The dev server starts empty.

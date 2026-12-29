@@ -4,15 +4,15 @@ const ORIGIN = 'https://www.hackerrank.com';
 const PROCESSED = 3;
 
 const EXTENSIONS: Record<string, string> = {
-  ada: 'adb', bash: 'sh', c: 'c', clojure: 'clj', coffeescript: 'coffee', cpp: 'cpp', cpp14: 'cpp', cpp20: 'cpp', csharp: 'cs',
+  ada: 'adb', bash: 'sh', brainfuck: 'bf', c: 'c', clojure: 'clj', cobol: 'cbl', coffeescript: 'coffee', cpp: 'cpp', cpp14: 'cpp', cpp20: 'cpp', cpp23: 'cpp', csharp: 'cs', css: 'css',
   d: 'd', dart: 'dart', db2: 'sql', elixir: 'ex', erlang: 'erl', fortran: 'f90', fsharp: 'fs', go: 'go', groovy: 'groovy',
-  haskell: 'hs', java: 'java', java8: 'java', java15: 'java', javascript: 'js', julia: 'jl', kotlin: 'kt', lua: 'lua',
-  mysql: 'sql', objectivec: 'm', ocaml: 'ml', octave: 'm', oracle: 'sql', pascal: 'pas', perl: 'pl', php: 'php', pypy: 'py',
+  haskell: 'hs', html: 'html', java: 'java', java8: 'java', java15: 'java', java17: 'java', java21: 'java', javascript: 'js', julia: 'jl', kotlin: 'kt', lolcode: 'lol', lua: 'lua',
+  mysql: 'sql', objectivec: 'm', ocaml: 'ml', octave: 'm', oracle: 'sql', pascal: 'pas', postgresql: 'sql', perl: 'pl', php: 'php', pypy: 'py',
   pypy3: 'py', python: 'py', python3: 'py', r: 'r', racket: 'rkt', ruby: 'rb', rust: 'rs', sbcl: 'lisp', scala: 'scala',
-  smalltalk: 'st', swift: 'swift', tcl: 'tcl', text: 'txt', tsql: 'sql', typescript: 'ts', visualbasic: 'vb',
+  smalltalk: 'st', sql: 'sql', swift: 'swift', tcl: 'tcl', text: 'txt', text_pseudo: 'txt', tsql: 'sql', typescript: 'ts', verilog: 'v', visualbasic: 'vb', whitespace: 'ws', xml: 'xml', xquery: 'xq',
 };
 
-interface Result { status?: string; score_processed?: number; testcase_status?: number[]; code?: string; language?: string }
+export interface Result { status?: string; score_processed?: number; testcase_status?: number[]; code?: string; language?: string }
 export interface Challenge {
   slug: string; name: string; difficulty_name?: string; languages?: string[];
   track?: { name: string; track_name: string } | null;

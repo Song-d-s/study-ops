@@ -1,11 +1,14 @@
+import { askToShare } from '../consent.ts';
 import { GitHubError, type Repo } from '../github/api.ts';
 import { connectWithToken, currentToken, finishDeviceFlow, startDeviceFlow } from '../github/auth.ts';
 import { createRepo, listRepos, newRepoUrl } from '../github/repos.ts';
 import { PLATFORMS, solvedSummary } from '../platforms/index.ts';
-import { LOGOS } from '../platforms/logos.ts';
 import { load, save } from '../storage.ts';
 import { explain } from '../sync.ts';
 import type { Message } from '../types.ts';
+import { logo } from './logo.ts';
+import { pastSolutions, startImport } from './past.ts';
+import { showUpdates } from './update.ts';
 
 declare const GITHUB_CLIENT_ID: string;
 declare const GITHUB_APP_SLUG: string;
@@ -42,6 +45,8 @@ async function syncWaiting() {
   await chrome.runtime.sendMessage(message);
 }
 
+const renderPast = pastSolutions($('past'));
+
 let repos: Repo[] = [];
 let installed = true;
 
@@ -59,6 +64,7 @@ async function go(step: Step) {
   finishing = step === 'done';
   if (step === 'where' && (await load('auth'))) $<HTMLFormElement>('where-form').where.value = 'github';
   await save('setup', step);
+  if (step === 'done') void startImport();
   await render();
   $(step).querySelector('h2')!.focus();
 }
@@ -93,16 +99,38 @@ async function render() {
 
   $('progress-title').textContent = solved.length ? 'Your progress' : "You're ready to solve";
   $('progress-text').textContent = solved.length ? solvedSummary(solved)
-    : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself. Refresh any problem pages you already had open.";
+    : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself.";
   $('download').hidden = !solved.length;
-  $('github-state').textContent = synced.length ? `${synced.map(p => `${p.name} goes to ${chosen[p.id]}`).join(', ')}.`
-    : auth ? 'Connected, but no repository is chosen yet.' : 'Not connected.';
+  $('github-state').textContent = synced.length ? 'Where each site\'s solutions go.' : auth ? 'Connected, but no repository is chosen yet.' : 'Not connected.';
+  $('routes').replaceChildren(...(auth ? PLATFORMS.map(p => route(p, chosen[p.id])) : []));
   $('github-change').textContent = synced.length ? 'Change' : auth ? 'Choose repositories' : 'Connect GitHub';
 
+  await renderPast();
   rows.forEach(row => row.update(chosen[row.id]));
   const blocked = await blockedSites();
   $('access').hidden = !blocked.length;
   $('blocked').textContent = blocked.map(p => p.name).join(' and ');
+}
+
+/** One site pointing at its repository, or at this browser if it has none. */
+function route(site: (typeof PLATFORMS)[number], repo?: string) {
+  const row = tile(document.createElement('li'), site);
+  const arrow = document.createElement('span');
+  arrow.className = 'arrow';
+  arrow.setAttribute('role', 'img');
+  arrow.setAttribute('aria-label', 'goes to');
+  const target = document.createElement(repo ? 'a' : 'span');
+  target.className = 'target';
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', repo ? '#github-icon' : '#browser-icon');
+  icon.append(use);
+  target.append(icon, repo ?? 'Only this browser');
+  if (target instanceof HTMLAnchorElement) Object.assign(target, { href: `https://github.com/${repo}`, target: '_blank', rel: 'noopener' });
+  else row.classList.add('local');
+  row.append(arrow, target);
+  return row;
 }
 
 /** Reads the user's repositories again. Also runs when they come back from GitHub. */
@@ -112,7 +140,9 @@ async function refresh() {
     const line = $('repos-status');
     try {
       if (!repos.length) status(line, 'Loading your repositories…');
-      const access = await listRepos(auth.kind, (await currentToken(GITHUB_CLIENT_ID))!);
+      const token = await currentToken(GITHUB_CLIENT_ID);
+      if (!token) return await render(); // Signed out in the meantime.
+      const access = await listRepos(auth.kind, token);
       ({ repos, installed } = access);
       $('missing').hidden = !access.manageUrl;
       if (access.manageUrl) $<HTMLAnchorElement>('manage').href = access.manageUrl;
@@ -131,6 +161,11 @@ async function signedIn() {
   await syncWaiting();
 }
 
+/** Asks only for what is missing: Firefox's consent to send data, or access that was taken away. */
+async function allow(origins: string[]) {
+  if (!(await askToShare(origins))) throw new Error('Allow this in the browser\'s message to connect GitHub.');
+}
+
 /**
  * The browser only lets study-ops talk to GitHub's sign-in address if the loaded version asked for it.
  * After an update, this page can be newer than the loaded version. Reloading the extension brings them in line.
@@ -142,8 +177,7 @@ async function allowGitHub() {
     chrome.runtime.reload();
     return new Promise<never>(() => {}); // The reload closes this page.
   }
-  // Asks only if access was taken away. This has to stay the first thing a click does.
-  if (!(await chrome.permissions.request({ origins }))) throw new Error('Allow access to github.com to sign in.');
+  await allow(origins);
 }
 
 /** Google sign-in happens on GitHub's own page, so both buttons lead to the same GitHub account and permissions. */
@@ -179,6 +213,7 @@ $('sign-in-google').addEventListener('click', event => signIn(event.currentTarge
 $('token-form').addEventListener('submit', event => {
   event.preventDefault();
   void busy((event as SubmitEvent).submitter as HTMLButtonElement, authStatus, async () => {
+    await allow(['https://api.github.com/*']);
     status(authStatus, 'Checking the token…');
     await connectWithToken($<HTMLInputElement>('token').value.trim());
     $<HTMLInputElement>('token').value = '';
@@ -230,7 +265,9 @@ function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLA
       const wanted = input.value.trim().replace(/[^A-Za-z0-9._-]+/g, '-');
       status(line, 'Creating…');
       try {
-        const made = await createRepo((await currentToken(GITHUB_CLIENT_ID))!, wanted, isPrivate.checked);
+        const token = await currentToken(GITHUB_CLIENT_ID);
+        if (!token) throw new Error('Connect GitHub again first.');
+        const made = await createRepo(token, wanted, isPrivate.checked);
         repos = [...repos, made];
         await choose(made);
       } catch (error) {
@@ -272,14 +309,8 @@ $('repos').append(...rows.map(r => r.row));
 
 /** Puts a platform's logo and name into a tile. */
 function tile<T extends HTMLElement>(box: T, { id, name }: (typeof PLATFORMS)[number]): T {
-  const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  logo.setAttribute('viewBox', '0 0 24 24');
-  logo.setAttribute('aria-hidden', 'true');
-  path.setAttribute('d', LOGOS[id] ?? '');
-  logo.append(path);
   box.dataset.platform = id;
-  box.append(logo, name);
+  box.append(logo(id), name);
   return box;
 }
 $('platforms').append(...PLATFORMS.map(p => tile(document.createElement('li'), p)));
@@ -304,7 +335,10 @@ $('download').addEventListener('click', () => void load('solved').then(solved =>
   Object.assign(document.createElement('a'), { href, download: 'study-ops-solutions.json' }).click();
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
 }));
-chrome.storage.onChanged.addListener(() => void render());
+$('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
+void showUpdates();
+// Progress changes every second or so, and doesn't need everything else drawn again.
+chrome.storage.onChanged.addListener(changes => void (Object.keys(changes).join() === 'imports' ? renderPast() : render()));
 
 $('allow').addEventListener('click', () => {
   void chrome.permissions.request({ origins: PLATFORMS.map(p => p.origin) }).then(render);

@@ -1,3 +1,4 @@
+import { maySend } from '../consent.ts';
 import { load, save, type Auth } from '../storage.ts';
 import { GitHubError, github } from './api.ts';
 
@@ -74,6 +75,10 @@ export function currentToken(clientId: string): Promise<string | null> {
   return navigator.locks.request('study-ops-auth', async () => {
     const auth = await load('auth');
     if (!auth) return null;
+    if (!(await maySend())) {
+      await save('auth', null); // Connecting again asks again.
+      return null;
+    }
     if (auth.kind === 'token' || !auth.expiresAt || auth.expiresAt - Date.now() > 5 * 60_000) return auth.token;
     if (!auth.refreshToken) throw new GitHubError(401, 'GitHub sign-in expired');
     const reply = await post<TokenReply>(ACCESS_TOKEN, { client_id: clientId, grant_type: 'refresh_token', refresh_token: auth.refreshToken });

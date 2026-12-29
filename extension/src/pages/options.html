@@ -3,7 +3,13 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>study-ops sync</title><link rel="stylesheet" href="page.css"></head>
 <body>
 <main>
-  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1></header>
+  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1><small id="version" class="mute"></small><button id="update-check" class="link" type="button" hidden>Check for updates</button></header>
+  <section id="update" role="status" hidden>
+    <h2 id="update-title"></h2>
+    <p id="update-text"></p>
+    <a id="update-get" class="button" target="_blank" rel="noopener">Get the update</a>
+    <button id="update-reload" type="button">Reload</button>
+  </section>
 
   <section id="access" hidden>
     <h2>Allow access to your coding sites</h2>
@@ -92,10 +98,19 @@
     <h2 id="progress-title" tabindex="-1"></h2>
     <p id="progress-text"></p>
     <div id="sites" class="tiles"></div>
+    <div id="earlier">
+      <h3>Solved before</h3>
+      <p class="mute">study-ops reads your past accepted solutions from each site you're signed in to. It may open a tab for a site in the background, and close it when done. With many solutions this can take over half an hour. You can close this page, but keep the browser open.</p>
+      <div id="past"></div>
+    </div>
     <dl>
       <div><dt>This browser</dt><dd>Saves every solution. Removing the extension deletes them, so download a copy first. <button id="download" class="link" type="button" hidden>Download my solutions</button></dd></div>
-      <div><dt>GitHub</dt><dd><span id="github-state"></span> <button id="github-change" class="link" type="button"></button></dd></div>
     </dl>
+    <div id="github-links">
+      <div class="head"><h3>GitHub</h3><button id="github-change" class="quiet small" type="button"></button></div>
+      <p id="github-state" class="mute"></p>
+      <ul id="routes"></ul>
+    </div>
     <div class="nav"><button id="restart" class="quiet" type="button"></button></div>
   </section>
 </main>

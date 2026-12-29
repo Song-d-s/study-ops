@@ -36,6 +36,7 @@ const leetcode: Site = (method, path, headers, body) => {
     return json({ state: 'SUCCESS', status_code: s.accepted ? 10 : 11, status_msg: s.accepted ? 'Accepted' : 'Wrong Answer' });
   }
   if (path === '/graphql/') {
+    if (body.variables.filters) return json({ data: { userProgressQuestionList: { totalNum: 0, questions: [] } } });
     // LeetCode only shows a submission's code to its signed-in owner.
     if (headers['x-csrftoken'] !== 'csrf-1' || !String(headers.cookie).includes('LEETCODE_SESSION=s')) return json({}, 403);
     const s = submissions.get(String(body.variables.id))!;
@@ -63,7 +64,7 @@ test('solutions are saved without GitHub, and sync once it is connected', async 
   assert.equal(hub.log.length, 1);
 
   const local = await open(`${browser.extension}/popup.html`);
-  await local.getByText('1 problem solved: LeetCode 1.').waitFor();
+  await local.getByText('1 problem saved: LeetCode 1.').waitFor();
   assert.equal(await local.locator('#waiting').isVisible(), false);
   await local.setViewportSize({ width: 340, height: 300 });
   await shot(local, 'popup-local');
@@ -73,7 +74,7 @@ test('solutions are saved without GitHub, and sync once it is connected', async 
   // The default is this browser only, which is two steps.
   assert.equal(await settings.locator('#steps li:visible').count(), 2);
   await settings.getByRole('button', { name: 'Continue' }).click();
-  await settings.getByText('1 problem solved: LeetCode 1.').waitFor();
+  await settings.getByText('1 problem saved: LeetCode 1.').waitFor();
   await settings.getByText('Not connected.').waitFor();
   await shot(settings, 'settings-local');
   const download = settings.waitForEvent('download');
@@ -104,11 +105,16 @@ test('an accepted submission syncs by itself, and the same code again does not',
   const commits = hub.log.length;
   await submit(problem, { code: `${CODE}\n# v2`, accepted: true });
   await synced(problem, 'Synced to octo/leetcode-ops');
+  const card = toast(problem);
+  for (const text of ['Solved and saved', '1. Two Sum', 'LeetCode', 'Python']) await card.getByText(text, { exact: true }).waitFor();
+  assert.match(await card.getByRole('link', { name: 'View' }).getAttribute('href') ?? '', /^https:\/\/github\.com\/octo\/leetcode-ops\/blob\//);
   await shot(problem, 'toast');
   assert.equal(hub.files['Solutions/0001-two-sum/0001-two-sum_3.py'], `${CODE}\n# v2`);
   await submit(problem, { code: CODE, accepted: true });
   await synced(problem, 'Already in octo/leetcode-ops');
   assert.equal(hub.log.length, commits + 1);
+  await card.getByRole('button', { name: 'Close' }).click();
+  assert.equal(await card.count(), 0);
 });
 
 test('syncs submissions judged through the newer address', async () => {

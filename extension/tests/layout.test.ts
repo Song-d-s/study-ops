@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { blobSha, planFiles as plan, problemFolder, readme, withoutId } from '../src/layout.ts';
+import { blobSha, placeFor, planFiles as plan, problemFolder, readme, siteFolder, withoutId } from '../src/layout.ts';
 import type { ExistingFile } from '../src/layout.ts';
 import type { Submission } from '../src/types.ts';
 import { submission } from './helpers.ts';
@@ -97,4 +97,23 @@ test('CodeChef problems are named by code and title', () => {
   assert.equal(at('FLOW001-add-two-numbers'), 'Solutions/FLOW001-add-two-numbers');
   assert.equal(at('TEST'), 'Solutions/TEST');
   for (const slug of ['../X', 'X/y', 'X-', '']) assert.throws(() => at(slug));
+});
+
+test('each site gets its own folder, except in an archive kept for that site alone', () => {
+  const at = (over: Partial<Submission>, folders: string[], repo: string, shared = false) => {
+    const s = submission(over);
+    return placeFor(s, folders, siteFolder(s, folders, { repo, shared }));
+  };
+  const chef = { platform: 'codechef', number: null, slug: 'TEST' } as const;
+  const gfg = { platform: 'gfg', number: null, slug: 'adding-one2529', topics: ['Arrays'] } as const;
+  const old = ['Solutions', 'Solutions/0001-two-sum', 'Solutions/TEST'];
+  assert.equal(at({}, [], 'octo/solutions'), 'LeetCode/0001-two-sum');
+  assert.equal(at(chef, old, 'octo/solutions', true), 'CodeChef/TEST');
+  assert.equal(at({}, old, 'octo/solutions'), 'LeetCode/0001-two-sum');
+  assert.equal(at({ ...gfg, topics: ['Arrays'] }, ['LeetCode', 'LeetCode/adding-one', 'GeeksforGeeks', 'GeeksforGeeks/Hash', 'GeeksforGeeks/Hash/adding-one'], 'octo/x', true), 'GeeksforGeeks/Hash/adding-one');
+  assert.equal(at({ ...shell }, [], 'octo/x', true), 'HackerRank/Linux Shell/Text Processing/bash-tutorials---lets-echo');
+  // An archive named after its site carries on as it was, until another site joins it.
+  assert.equal(at({}, old, 'octo/leetcode-ops'), 'Solutions/0001-two-sum');
+  assert.equal(at({}, old, 'octo/leetcode-ops', true), 'LeetCode/0001-two-sum');
+  assert.equal(at({}, [...old, 'leetcode'], 'octo/leetcode-ops'), 'leetcode/0001-two-sum');
 });

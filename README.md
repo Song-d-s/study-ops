@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ops-universe-hq.github.io/study-ops/">
+  <a href="https://study-ops.ankit-parekh.dev/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
       <img src="docs/images/banner-light.png" alt="study-ops: worked solutions for coding problems, free and open source" width="100%">
@@ -10,12 +10,12 @@
 <p align="center">
   <a href="https://github.com/ops-universe-hq/study-ops/actions/workflows/pages.yml"><img src="https://github.com/ops-universe-hq/study-ops/actions/workflows/pages.yml/badge.svg?branch=main" alt="Pages deploy status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5b4be0" alt="License: MIT"></a>
-  <a href="#platforms"><img src="https://img.shields.io/badge/platforms-5-0fa8bd" alt="Platforms: 5"></a>
+  <a href="#platforms"><img src="https://img.shields.io/badge/platforms-3_live-0fa8bd" alt="Platforms: 3 live"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-047857" alt="Pull requests welcome"></a>
 </p>
 
 <h3 align="center">
-  <a href="https://ops-universe-hq.github.io/study-ops/">Open the live site</a>
+  <a href="https://study-ops.ankit-parekh.dev/">Open the live site</a>
   &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
   &nbsp;·&nbsp;
@@ -38,7 +38,7 @@ It began as three separate collections, one each for LeetCode, GeeksforGeeks and
 
 ### The desktop app
 
-In development for macOS and Windows.
+In development for macOS and Windows. There is no download yet, but you can [run it from source](#try-the-desktop-app).
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/still-desktop-dark.webp">
@@ -57,7 +57,7 @@ In development for macOS and Windows.
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
 
 > [!NOTE]
-> The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://ops-universe-hq.github.io/study-ops/problems/leetcode/longest-substring-without-repeating-characters/) has a full walkthrough. Adding one is a great first contribution.
+> The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://study-ops.ankit-parekh.dev/problems/leetcode/longest-substring-without-repeating-characters/) has a full walkthrough. Adding one is a great first contribution.
 
 ## Features
 
@@ -72,10 +72,12 @@ In development for macOS and Windows.
 
 | | What | Status |
 | --- | --- | --- |
-| 🌐 | **Website:** browse, filter and read solutions | [Live](https://ops-universe-hq.github.io/study-ops/) |
-| 🔄 | **Sync extension for Chrome, Firefox, Edge and Safari:** commits your accepted submissions to your own GitHub repository | Planned |
-| 💻 | **Desktop app:** the library offline on macOS and Windows, built with Tauri | Planned |
-| 🤖 | **AI assistant:** worked solutions to learn from, using your own API key (BYOK) and choice of model. It never submits answers for you | Planned |
+| 🌐 | **Website:** browse, filter and read solutions | [Live](https://study-ops.ankit-parekh.dev/) |
+| 🔄 | **Sync extension for Chrome and Firefox:** saves your accepted submissions in your browser and, if you choose, to your own GitHub repository. Edge and Safari are planned | In development, [run it from source](#try-the-browser-extension) |
+| 💻 | **Desktop app:** the library offline on macOS and Windows, built with Tauri | In development, [run it from source](#try-the-desktop-app) |
+| 🤖 | **AI assistant:** worked solutions to learn from inside the desktop app, using your own API key (BYOK) and choice of model. It never submits answers for you | In development, part of Pro |
+
+**Pricing:** the library is free. Pro and Teams plans will add the AI assistant, progress tracking and team tools, but they are not on sale yet. See the [launch prices](https://study-ops.ankit-parekh.dev/pricing/).
 
 Have an idea? [Open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose).
 
@@ -97,7 +99,7 @@ npm install
 npm run dev
 ```
 
-**3. Open <http://localhost:5173/study-ops/>.** Keep the `/study-ops/` at the end, because the live site uses the same path. Edits to the site show up as you save.
+**3. Open <http://localhost:5173/>.** Edits to the site show up as you save.
 
 ### Commands
 
@@ -113,11 +115,37 @@ Run these inside `website/`:
 
 ### If something goes wrong
 
-- **The page is blank or not found:** check that the address ends in `/study-ops/`.
 - **Port 5173 is busy:** Vite picks the next free port. Use the address it prints.
 - **"Problems in solutions/" appears:** a problem's `README.md` has a mistake in its details block. The message names the folder and what to fix.
 
-Changes to `website/` or `solutions/` deploy to the [live site](https://ops-universe-hq.github.io/study-ops/) when they reach `main`.
+Changes to `website/` or `solutions/` deploy to the [live site](https://study-ops.ankit-parekh.dev/) when they reach `main`.
+
+## Try the desktop app
+
+It has no release yet, so there is nothing to download. To run it from source you need Node.js 24 or later, [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). From the `study-ops` folder:
+
+```bash
+cd desktop
+npm install
+npm run app
+```
+
+[`desktop/README.md`](desktop/README.md) has the details.
+
+## Try the browser extension
+
+It isn't in any browser store yet. To build it you need Node.js 24 or later. From the `study-ops` folder:
+
+```bash
+cd extension
+npm install
+npm run build
+```
+
+- **Chrome:** open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `extension/dist/chrome`.
+- **Firefox 140 or later:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `extension/dist/firefox/manifest.json`. Firefox removes it when it closes.
+
+[`extension/README.md`](extension/README.md) covers setup and saving to GitHub.
 
 ## Repository structure
 
@@ -141,7 +169,9 @@ study-ops/
 │       ├── lib/            Routing, filters, search and theme
 │       ├── pages/          One file per page
 │       └── styles.css      Colours for both themes, and all styles
-├── scripts/                Imports solutions from the original archives
+├── desktop/                The desktop app: Rust and Tauri, sharing the site's interface
+├── extension/              The sync extension for Chrome and Firefox
+├── scripts/                Imports solutions, builds for Cloudflare, contact form script
 ├── docs/                   JSON API guide, launch plan and README images
 ├── .github/                Issue forms, pull request template, deploy workflow
 ├── CONTRIBUTING.md
@@ -170,7 +200,11 @@ New problems, solutions in another language, clearer explanations and site fixes
 2. A maintainer reviews it and adds it as Wanted.
 3. Someone adds a solution through a pull request.
 
-The site's [Submit your problem](https://ops-universe-hq.github.io/study-ops/submit/) form is a preview and doesn't send anything yet. For now, please use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
+The site's [Submit your problem](https://study-ops.ankit-parekh.dev/submit/) form is a preview and doesn't send anything yet. For now, please use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
+
+## Contact
+
+Use the form on the [Contact page](https://study-ops.ankit-parekh.dev/contact/), or [open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose) for anything others may want to follow.
 
 ## Not affiliated
 

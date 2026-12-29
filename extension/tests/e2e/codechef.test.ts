@@ -50,7 +50,7 @@ test('an accepted CodeChef solution syncs', async () => {
   const page = await browser.open('https://www.codechef.com/problems/FLOW001');
   assert.equal(await submit(page, 'print(3)', 'accepted'), 'accepted');
   await synced(page, 'Synced to octo/codechef-ops');
-  const folder = 'Solutions/FLOW001-add-two-numbers';
+  const folder = 'CodeChef/FLOW001-add-two-numbers';
   assert.equal(hub.files[`${folder}/FLOW001-add-two-numbers_1.py`], 'print(3)');
   assert.equal(hub.files[`${folder}/README.md`], '## [Add Two Numbers](https://www.codechef.com/problems/FLOW001)\n\n**Difficulty:** 400  \n**Topics:** Implementation\n');
 });

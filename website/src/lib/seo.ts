@@ -27,6 +27,10 @@ export function metaFor(route: Route): Meta {
     case 'pricing': return { title: named('Pricing: Free, Pro and Teams plans'), path: 'pricing/', index: true, description: 'Every solution on study-ops is free to browse. See the launch prices for Pro and Teams, which add an AI assistant, progress tracking and team tools.' };
     case 'contact': return { title: named('Contact'), path: 'contact/', index: true, description: 'Ask a question, report a wrong solution or talk to us about study-ops for your college or team.' };
     case 'submit': return { title: named('Submit a coding problem'), path: 'submit/', index: true, description: 'Suggest a coding problem that is missing from the study-ops library, with or without a solution.' };
+    case 'thanks': return { title: named('Thank you'), path: 'thanks/', index: false, description: 'Your study-ops order: what happens next and where to manage your plan.' };
+    case 'terms': return { title: named('Terms of Service'), path: 'terms/', index: true, description: 'The terms for using study-ops and buying a Pro or Teams plan.' };
+    case 'privacy': return { title: named('Privacy Policy'), path: 'privacy/', index: true, description: 'What personal data study-ops collects, why, who else sees it and how to ask for it to be deleted.' };
+    case 'refunds': return { title: named('Refund and Cancellation Policy'), path: 'refunds/', index: true, description: 'How to cancel a study-ops plan, and how to get a full refund within 7 days of a payment.' };
     case 'platform': {
       const { id, name, count } = route.platform, path = platformPath(id);
       return { title: named(`${name} solutions: ${n(count)} problems with code`), path, index: true, ld: crumbs([name, path]),

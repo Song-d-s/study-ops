@@ -24,9 +24,10 @@ jobs:
       fail-fast: false # one system failing should not hide how the others did
       matrix:
         include:
-          - { name: macOS Apple silicon, runner: macos-15, target: aarch64-apple-darwin }
-          - { name: macOS Intel, runner: macos-15-intel, target: x86_64-apple-darwin }
-          - { name: Windows, runner: windows-2025, target: x86_64-pc-windows-msvc }
+          # GitHub never had a free Apple silicon machine for this repository, so an Intel one builds both.
+          - { name: macOS Apple silicon, runner: macos-26-intel, target: aarch64-apple-darwin }
+          - { name: macOS Intel, runner: macos-26-intel, target: x86_64-apple-darwin, test: true }
+          - { name: Windows, runner: windows-2025, target: x86_64-pc-windows-msvc, test: true }
     defaults:
       run:
         shell: bash
@@ -52,8 +53,25 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
       - run: npm ci
       # The Rust tests need the built page. `tauri build` makes it again for the app itself.
-      - run: npm run build && npm test -- --locked
+      - if: matrix.test
+        run: npm run build && npm test -- --locked
       - run: npx tauri build --target ${{ matrix.target }} -- --locked
+      # Only where the machine can run what it built, so not for Apple silicon.
+      - name: Check that the app opens and stays open
+        if: matrix.test
+        run: |
+          app=src-tauri/target/${{ matrix.target }}/release/study-ops-desktop
+          if [ "$RUNNER_OS" = macOS ]; then app=src-tauri/target/${{ matrix.target }}/release/bundle/macos/study-ops.app/Contents/MacOS/study-ops-desktop; fi
+          "$app" & pid=$!
+          sleep 20
+          kill -0 $pid
+          kill $pid
+      - name: Check the Mac app's processor and signature
+        if: runner.os == 'macOS'
+        run: |
+          app=src-tauri/target/${{ matrix.target }}/release/bundle/macos/study-ops.app
+          lipo "$app/Contents/MacOS/study-ops-desktop" -verify_arch ${{ matrix.target == 'x86_64-apple-darwin' && 'x86_64' || 'arm64' }}
+          codesign --verify --deep --strict "$app"
       # The same names every time, so the Downloads page can link to them.
       - name: Collect the installers
         env:
