@@ -1,3 +1,4 @@
+import { DOCS, docPath, type Doc } from '../data/docs';
 import { SHOW_POLICIES } from '../data/policies';
 import { PROBLEMS } from '../data/problems';
 import { PLATFORMS } from '../data/site';
@@ -16,11 +17,13 @@ export type Route =
   | { view: 'platform'; platform: Platform }
   | { view: 'topic'; topic: Topic }
   | { view: 'problem'; problem: Problem }
+  | { view: 'docs'; doc: Doc }
   | { view: 'missing' };
 
 const pages = new Map<string, Route>([
   ['', { view: 'home' }],
   ...VIEWS.filter(SHOWN).map(view => [`${view}/`, { view }] as [string, Route]),
+  ...DOCS.map(doc => [docPath(doc.slug), { view: 'docs', doc }] as [string, Route]),
   ...PLATFORMS.filter(p => p.count).map(platform => [platformPath(platform.id), { view: 'platform', platform }] as [string, Route]),
   ...TOPIC_PAGES.map(topic => [topicPath(topic.slug), { view: 'topic', topic }] as [string, Route]),
   ...PROBLEMS.map(problem => [problemPath(problem), { view: 'problem', problem }] as [string, Route]),

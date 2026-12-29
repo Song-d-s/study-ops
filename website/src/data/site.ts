@@ -87,7 +87,7 @@ export const FAQ: [string, string][] = [
   ...(ON_SALE ? [['How can I pay?', 'By card anywhere, or by UPI in India. PayPal and Google Pay are offered in many other countries.'] as [string, string]] : []),
   ['Is there a free trial of Pro?', ON_SALE ? `Yes. Pro starts with a ${TRIAL_DAYS}-day free trial.` : `Pro will start with a ${TRIAL_DAYS}-day free trial once it goes on sale. You can’t start it yet.`],
   ['Is there a student price?', 'There’s no separate student plan, and nothing to prove. We keep prices low instead, and lowest in India, so students there pay a fair price without a college email or ID.'],
-  ['Is the desktop app free?', 'Yes. It will launch as a free beta for macOS and Windows.'],
+  ['Is the desktop app free?', 'Yes. It is a free beta for macOS and Windows.'],
   ['What does the AI assistant cost?', 'It is included in Pro and Teams. You use your own API key, so your AI provider bills you separately for what you use.'],
   ['Does the AI assistant submit answers for me?', 'No. It gives you a worked solution to read and learn from. It never submits anything for you.'],
   ['Why do I see prices in rupees or dollars?', 'Visitors in India see rupee prices and everyone else sees US dollars. The page works it out from the time zone set on your device, and nothing is sent anywhere.'],

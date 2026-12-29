@@ -26,8 +26,9 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
     ] },
     { title: 'Platforms', links: PLATFORMS.map(p => (p.count ? { label: p.name, href: to(platformPath(p.id)) } : { label: p.name, href: to('#solutions'), onClick: platform(p.id), soon: true })) },
     { title: 'Resources', links: [
+      { label: 'Documentation', href: to('docs/') },
       { label: 'Contributing', href: REPO },
-      { label: 'JSON API', href: `${REPO}/blob/main/docs/API.md` },
+      { label: 'JSON API', href: to('docs/json-api/') },
       { label: 'Roadmap', href: `${REPO}/issues` },
       { label: 'Launch and growth plan', href: `${REPO}/blob/main/docs/LAUNCH_AND_GROWTH.md` },
       { label: 'Report a wrong answer', href: `${REPO}/issues` },
