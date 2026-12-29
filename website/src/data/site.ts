@@ -12,8 +12,10 @@ export const PLATFORMS: Platform[] = [
   { id: 'leetcode', name: 'LeetCode', count: solved('leetcode'), home: 'https://leetcode.com/', src: 'https://github.com/ankit-parekh-io/leetcode-ops' },
   { id: 'gfg', name: 'GeeksforGeeks', count: solved('gfg'), home: 'https://www.geeksforgeeks.org/', src: 'https://github.com/ankit-parekh-io/geekforgeek-ops' },
   { id: 'hackerrank', name: 'HackerRank', count: solved('hackerrank'), home: 'https://www.hackerrank.com/', src: 'https://github.com/ankit-parekh-io/hackerRank-ops' },
-  { id: 'codeforces', name: 'Codeforces', count: 0, home: 'https://codeforces.com/', soon: true },
-  { id: 'codechef', name: 'CodeChef', count: 0, home: 'https://www.codechef.com/', soon: true },
+  // These say "Coming soon" until solutions/ has their first solution.
+  { id: 'codechef', name: 'CodeChef', count: solved('codechef'), home: 'https://www.codechef.com/', soon: !solved('codechef') },
+  { id: 'codeforces', name: 'Codeforces', count: solved('codeforces'), home: 'https://codeforces.com/', soon: !solved('codeforces') },
+  { id: 'hackerearth', name: 'HackerEarth', count: solved('hackerearth'), home: 'https://www.hackerearth.com/', soon: !solved('hackerearth') },
 ];
 export const TOTAL = PLATFORMS.reduce((s, p) => s + p.count, 0);
 export const and = (list: string[]) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`);

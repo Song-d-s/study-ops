@@ -55,6 +55,7 @@ In development for macOS and Windows. There is no download yet, but you can [run
 | [HackerRank](https://www.hackerrank.com/) | 470 | On the site |
 | [Codeforces](https://codeforces.com/) | – | Coming soon |
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
+| [HackerEarth](https://www.hackerearth.com/) | – | Coming soon |
 
 > [!NOTE]
 > The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://study-ops.ankit-parekh.dev/problems/leetcode/longest-substring-without-repeating-characters/) has a full walkthrough. Adding one is a great first contribution.
@@ -208,7 +209,7 @@ Use the form on the [Contact page](https://study-ops.ankit-parekh.dev/contact/),
 
 ## Not affiliated
 
-study-ops is an independent project. It is not affiliated with or endorsed by LeetCode, GeeksforGeeks, HackerRank, Codeforces or CodeChef. Their names and logos are trademarks of their respective owners. Problem statements belong to the platforms, so study-ops links to them and never copies them.
+study-ops is an independent project. It is not affiliated with or endorsed by LeetCode, GeeksforGeeks, HackerRank, Codeforces, CodeChef or HackerEarth. Their names and logos are trademarks of their respective owners. Problem statements belong to the platforms, so study-ops links to them and never copies them.
 
 ## License
 

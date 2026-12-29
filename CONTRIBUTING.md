@@ -95,7 +95,7 @@ Record the longest window seen.
 - Space: O(k), where k is the size of the character set.
 ```
 
-- `platform` is the folder name: `leetcode`, `geeksforgeeks`, `hackerrank`, `codeforces` or `codechef`.
+- `platform` is the folder name: `leetcode`, `geeksforgeeks`, `hackerrank`, `codeforces`, `codechef` or `hackerearth`.
 - `difficulty` is `Easy`, `Medium` or `Hard`. Use your best judgement if the platform doesn't give one.
 - Leave out `number` if there isn't one.
 - `solutions` is optional, and says where each file came from. List every file in `alternates/` there:

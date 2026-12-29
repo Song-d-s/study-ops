@@ -40,7 +40,7 @@ const PIECES = [
   { t: 'Your progress', d: 'behind five logins', icon: I.layers },
 ];
 const PAINS = [
-  { t: 'Five sites, five logins', d: 'Your history is split across platforms that don\u2019t talk to each other.', icon: I.layers },
+  { t: 'Six sites, six logins', d: 'Your history is split across platforms that don\u2019t talk to each other.', icon: I.layers },
   { t: 'Explanations elsewhere', d: 'The solution is on one site, the idea behind it on a blog, the code in a gist.', icon: I.search },
   { t: 'Patterns fade', d: 'Come back to sliding window after a month and it feels new again.', icon: I.lost },
 ];
@@ -69,7 +69,7 @@ export default function Story() {
       <div className="wrap">
         <div className="beat-head reveal">
           <p className="beat-k">The problem</p>
-          <h2>Your practice is scattered across five sites.</h2>
+          <h2>Your practice is scattered across six sites.</h2>
         </div>
         <div className="bento">
           {/* No scroll reveal here: this card carries the section's point, so it is never hidden. */}

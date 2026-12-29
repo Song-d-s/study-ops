@@ -45,7 +45,7 @@ const PAGES: Record<PolicyId, { title: string; short: ReactNode; sections: Secti
       </>],
       ['The AI assistant', <p>The assistant uses an API key you get from an AI provider. That provider bills you separately, and its own terms apply. AI answers can be wrong, so check them. The assistant never submits anything for you.</p>],
       ['What you contribute', <p>When you add a solution or explanation, you confirm it’s yours to share, and you share it under the MIT license. Please don’t copy problem statements, which belong to each platform.</p>],
-      ['Names and trademarks', <p>LeetCode, GeeksforGeeks, HackerRank, Codeforces, CodeChef and other names belong to their owners. study-ops isn’t affiliated with or endorsed by them.</p>],
+      ['Names and trademarks', <p>LeetCode, GeeksforGeeks, HackerRank, Codeforces, CodeChef, HackerEarth and other names belong to their owners. study-ops isn’t affiliated with or endorsed by them.</p>],
       ['Changes and interruptions', <p>We may change, pause or stop parts of study-ops. If we stop a paid plan for good, we’ll refund the part of your current period you haven’t used. We may end a plan that is used to break these terms.</p>],
       ['Our responsibility', <>
         <p>study-ops is provided as it is. As far as the law allows, we don’t promise that it will always be available or free of mistakes, or that it will help you pass an interview. We aren’t responsible for indirect losses, and our total responsibility to you is limited to what you paid for study-ops in the 12 months before the problem.</p>
