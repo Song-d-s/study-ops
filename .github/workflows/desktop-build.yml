@@ -1,7 +1,7 @@
 name: Desktop app
 
-# Tests and builds the app on Windows, Apple silicon and Intel for every push. The installers are kept with
-# the run for two weeks, under "Artifacts". desktop-release.yml uses the same job for releases.
+# Builds the app for Windows, Apple silicon and Intel on every push, and tests all but Apple silicon, which
+# the Intel machine cannot run. The installers are kept with the run for two weeks, under "Artifacts". desktop-release.yml uses the same job for releases.
 on:
   push:
     branches: ['**']
