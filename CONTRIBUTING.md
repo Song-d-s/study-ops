@@ -31,7 +31,7 @@ solutions/
 └── codechef/
 ```
 
-If a folder doesn't exist yet, create it. Check for an existing one first: about 2,490 problems are already here.
+If a folder doesn't exist yet, create it. Check for an existing one first: more than 4,200 problems are already here.
 
 **Naming:**
 

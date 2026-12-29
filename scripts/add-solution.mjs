@@ -94,7 +94,8 @@ export function add(platform, input, { dry = false, check = true } = {}) {
     if (isNew) {
       const number = row.number != null ? `${String(row.number).padStart(4, '0')}-` : '';
       // A numbered problem is named after its link, like the rest of its library.
-      const names = (number ? [linkSlug(row.url), slugify(row.title)] : [slugify(row.title), linkSlug(row.url)]).filter(Boolean).map(n => number + slugify(n));
+      // A CodeChef problem has a code in its link: FLOW001 goes in flow001-add-two-numbers.
+      const names = platform === 'codechef' && linkSlug(row.url) ? [`${slugify(linkSlug(row.url))}-${slugify(row.title)}`] : (number ? [linkSlug(row.url), slugify(row.title)] : [slugify(row.title), linkSlug(row.url)]).filter(Boolean).map(n => number + slugify(n));
       const folder = names.find(n => !known.some(k => k.folder === n) && !existsSync(join(base, n)));
       if (!folder) throw new Error(`"${row.title}": the folder name ${names[0]} is taken by a different problem`);
       p = { folder, title: row.title, url: row.url ?? null, number: row.number, wanted: false };
