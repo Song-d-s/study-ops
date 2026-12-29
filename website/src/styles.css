@@ -386,7 +386,7 @@ body.no-scroll { overflow: hidden; }
 .empty { padding: 30px; text-align: center; color: var(--mute); }
 .empty .btn { margin-top: 8px; }
 
-.code .copy { border: 1px solid var(--line-strong); background: var(--surface-2); border-radius: 8px; padding: 4px 10px; font: 13px var(--sans); color: var(--ink); }
+.code .copy, .doc-code .copy { border: 1px solid var(--line-strong); background: var(--surface-2); border-radius: 8px; padding: 4px 10px; font: 13px var(--sans); color: var(--ink); }
 
 /* inner pages */
 .page-head { background: var(--hero); border-bottom: 1px solid var(--line); }
@@ -424,7 +424,7 @@ main.problem-page { padding-top: calc(var(--header-h) + 16px); }
 .prob-nav .btn { background: var(--surface); }
 .prob-nav a.btn:hover { border-color: var(--primary); color: var(--primary); }
 .prob-nav .off { color: var(--mute); border-style: dashed; cursor: default; }
-.back svg, .code .copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.back svg, .code .copy svg, .doc-code .copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .prob { position: relative; margin-top: 16px; padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line-strong); border-radius: 18px; overflow: hidden; background: var(--hero); box-shadow: var(--shadow); }
 .prob::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--grad); }
 .prob h1 { margin-bottom: 0; overflow-wrap: anywhere; }
@@ -454,8 +454,8 @@ main.problem-page { padding-top: calc(var(--header-h) + 16px); }
 .code .tab-list { display: contents; }
 .code .tabs button[role='tab'] { border: 0; background: none; padding: 8px 12px; min-height: 40px; color: var(--mute); border-radius: 8px; font-size: 14px; }
 .code .tabs button[aria-selected='true'] { background: var(--grad); color: #fff; font-weight: 600; }
-.code .copy { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-left: auto; padding: 4px 14px; font-weight: 600; }
-.code .copy:hover { border-color: var(--primary); color: var(--primary); }
+.code .copy, .doc-code .copy { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-left: auto; padding: 4px 14px; font-weight: 600; }
+.code .copy:hover, .doc-code .copy:hover { border-color: var(--primary); color: var(--primary); }
 .code pre { margin: 0; padding: 16px; overflow-x: auto; font: 13.5px/1.7 var(--mono); }
 .hljs-keyword, .hljs-built_in, .hljs-type, .hljs-meta, .hljs-selector-tag { color: var(--hl-key); }
 .hljs-comment { color: var(--hl-com); font-style: italic; }
@@ -1131,6 +1131,9 @@ main.problem-page { padding-top: calc(var(--header-h) + 16px); }
 
 /* documentation: menu, page, and a list of what is on it */
 .doc-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr) 180px; gap: 48px; align-items: start; }
+.doc-side { display: flex; flex-direction: column; }
+/* The search box stays put while the menu under it scrolls. */
+.doc-side .doc-search { flex: none; } .doc-side > nav, .doc-side > .doc-results { overflow-y: auto; min-height: 0; margin-top: 12px; } .doc-side > nav > :first-child h2 { margin-top: 8px; }
 .doc-side, .doc-toc { position: sticky; top: 96px; max-height: calc(100vh - 112px); overflow-y: auto; padding: 4px; }
 .docs h2 { letter-spacing: -.02em; }
 .doc-side h2, .doc-menu h2, .doc-toc h2 { font-size: 13px; font-weight: 600; letter-spacing: 0; margin: 22px 0 6px; padding-left: 10px; }
@@ -1145,7 +1148,7 @@ main.problem-page { padding-top: calc(var(--header-h) + 16px); }
 .docs .doc-results { margin-top: 12px; } .doc-results small { display: block; } .doc-results li.muted { padding: 10px; font-size: 15px; }
 .docs .doc-results b { color: var(--ink); font-weight: 600; }
 .doc-menu { display: none; border: 1px solid var(--line-strong); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
-.doc-menu summary { font-weight: 600; cursor: pointer; } .doc-menu .doc-search { margin-top: 12px; }
+.doc-menu summary { font-weight: 600; cursor: pointer; } .doc-menu .doc-search { margin-top: 12px; position: sticky; top: 80px; z-index: 1; }
 .doc { max-width: 720px; overflow-wrap: break-word; }
 .doc h1 { font-size: clamp(30px, 3.6vw, 42px); } .doc > .lead { margin: 0 0 8px; }
 .doc-group { margin: 0 0 8px; color: var(--accent-text); font-weight: 600; font-size: 14px; }
@@ -1155,8 +1158,20 @@ main.problem-page { padding-top: calc(var(--header-h) + 16px); }
 .doc code { font: 14px/1.6 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
 .doc pre { overflow-x: auto; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--code-bg); } .doc pre code { border: 0; padding: 0; background: none; }
 .doc kbd { font: 13px var(--mono); padding: 2px 7px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); }
-.doc .doc-note { padding: 12px 16px; border-radius: 10px; background: var(--med-bg); }
-.doc-next { display: flex; gap: 12px; margin: 48px 0 20px; }
+.doc-note { --tone: var(--accent-text); display: flex; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-radius: 10px; border-left: 4px solid var(--tone); background: color-mix(in srgb, var(--tone) 11%, transparent); }
+.doc-note.tip { --tone: var(--primary); } .doc-note.warning { --tone: var(--med); } .doc-note.danger { --tone: var(--hard); }
+.doc-note svg { flex: none; width: 20px; height: 20px; margin-top: 3px; } .doc-note > div { min-width: 0; }
+.doc-note svg, .doc-foot svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .doc-note svg { color: var(--tone); }
+.doc-code { position: relative; margin: 0 0 14px; } .doc .doc-code pre { margin: 0; padding-right: 104px; } .doc li .doc-code { margin: 8px 0 12px; }
+.doc-code .copy { position: absolute; top: 8px; right: 8px; background: var(--surface); }
+.doc-tabs { margin: 0 0 16px; border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; }
+.doc-tabs [role='tablist'] { display: flex; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.doc-tabs [role='tab'] { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--mute); font: inherit; font-weight: 600; cursor: pointer; }
+.doc-tabs [role='tab']:hover { color: var(--ink); } .doc-tabs [aria-selected='true'] { color: var(--primary); border-color: var(--primary); } .doc-tabs [role='tab']:focus-visible { outline-offset: -3px; }
+.doc-tabs [role='tabpanel'] { padding: 16px 16px 4px; }
+.doc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
+.doc .doc-foot { margin-top: 48px; } .doc-foot a { display: inline-flex; align-items: center; gap: 8px; } .doc-foot svg { width: 16px; height: 16px; }
+.doc-next { display: flex; gap: 12px; margin: 20px 0; } .doc-next i { font-style: normal; }
 .doc-next a { flex: 1; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px; text-decoration: none; font-weight: 600; } .doc-next a:hover { border-color: var(--primary); }
 .doc-next .on { text-align: right; } .doc-next small { display: block; color: var(--mute); font-weight: 400; }
 @media (max-width: 1160px) { .doc-grid { grid-template-columns: 210px minmax(0, 1fr); gap: 36px; } .doc-toc { display: none; } }

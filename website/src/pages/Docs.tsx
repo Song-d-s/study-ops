@@ -48,11 +48,14 @@ export default function Docs({ doc }: { doc: Doc }) {
         <h1>{doc.title}</h1>
         <p className="lead">{doc.about}</p>
         {doc.sections.map(([heading, body]) => <section key={heading} id={slug(heading)}><h2><a href={`#${slug(heading)}`}>{heading}</a></h2>{body}</section>)}
+        <p className="doc-foot">
+          <a href={`${REPO}/edit/main/website/src/data/docs.tsx`}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5 3.3 10l7.4-7.5 2.8 2.8-7.5 7.4-3.5.8ZM9.2 4l2.8 2.8" /></svg>Edit on GitHub</a>
+          <span>Last updated <time dateTime={doc.updated}>{new Date(doc.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></span>
+        </p>
         <nav className="doc-next" aria-label="More pages">
-          {prev && <a href={to(docPath(prev.slug))}><small>Previous</small>{prev.title}</a>}
-          {next && <a className="on" href={to(docPath(next.slug))}><small>Next</small>{next.title}</a>}
+          {prev && <a href={to(docPath(prev.slug))}><small><i aria-hidden="true">← </i>Previous</small>{prev.title}</a>}
+          {next && <a className="on" href={to(docPath(next.slug))}><small>Next<i aria-hidden="true"> →</i></small>{next.title}</a>}
         </nav>
-        <p className="fine"><a href={`${REPO}/edit/main/website/src/data/docs.tsx`}>Improve this page on GitHub</a></p>
       </article>
       <nav className="doc-toc" aria-label="On this page"><h2>On this page</h2><ul>{doc.sections.map(([h]) => <li key={h}><a href={`#${slug(h)}`}>{h}</a></li>)}</ul></nav>
     </div></main>

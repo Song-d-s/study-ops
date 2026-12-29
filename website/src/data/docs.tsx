@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
+import { Code, Note, Tab, Tabs } from '../components/DocParts';
 import { LIVE, to } from '../lib/url';
 import { APP_VERSION, COVERED, EXT_VERSION, REPO, SYSTEMS, TIERS, TOTAL, TRIAL_DAYS } from './site';
 import { ON_SALE } from './payments';
 
-// The documentation: one entry per page, in reading order. Write plain elements here, not components, because
-// the search on these pages reads the text out of them.
-export interface Doc { slug: string; group: string; title: string; about: string; sections: [heading: string, body: ReactNode][] }
+// The documentation: one entry per page, in reading order. Use plain elements and the parts from DocParts, with the
+// words inside them, because the search on these pages reads the text out of them.
+// When you change what a page says, set its `updated` date too.
+export interface Doc { slug: string; group: string; title: string; about: string; updated: string; sections: [heading: string, body: ReactNode][] }
 
 /** The address of a documentation page. The first page has no name of its own. */
 export const docPath = (slug: string) => `docs/${slug && `${slug}/`}`;
@@ -14,9 +16,23 @@ const downloads = <a href={to('downloads/')}>Downloads page</a>;
 const usd = (n: number) => `$${n}`, inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const API = 'https://ops-universe-hq.github.io/study-ops/api/v1/';
 
+const shortcuts = (key: string) => <table>
+  <thead><tr><th>Keys</th><th>What they do</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>{key}</kbd> <kbd>K</kbd></td><td>Search or jump to anything</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through the list</td></tr>
+    <tr><td><kbd>/</kbd></td><td>Filter the list</td></tr>
+    <tr><td><kbd>1</kbd> to <kbd>4</kbd></td><td>Switch the solution’s language</td></tr>
+    <tr><td><kbd>C</kbd></td><td>Copy the code</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Save or unsave the problem</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Ask the assistant</td></tr>
+    <tr><td><kbd>?</kbd></td><td>Show every shortcut</td></tr>
+  </tbody>
+</table>;
+
 export const DOCS: Doc[] = [
   {
-    slug: '', group: 'Get started', title: 'What study-ops is', about: 'One home for solved coding problems, and tools that save your own.',
+    slug: '', group: 'Get started', title: 'What study-ops is', about: 'One home for solved coding problems, and tools that save your own.', updated: '2026-12-29',
     sections: [
       ['The idea', <>
         <p>If you practise coding problems, your work ends up scattered: solutions on one site, explanations on another, and your progress on each site separately. study-ops brings it together.</p>
@@ -43,9 +59,12 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'library', group: 'Get started', title: 'Find and read solutions', about: 'Search and filter the library on the website. No account needed.',
+    slug: 'library', group: 'Get started', title: 'Find and read solutions', about: 'Search and filter the library on the website. No account needed.', updated: '2026-12-29',
     sections: [
-      ['Search', <p>Press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) on any page, or use the search box on the <a href={to()}>home page</a>. Type a problem’s name to go straight to it.</p>],
+      ['Search', <>
+        <p>Use the search box on the <a href={to()}>home page</a>. Type a problem’s name to go straight to it.</p>
+        <Note kind="tip">Press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) to search from any page.</Note>
+      </>],
       ['Filter', <p>Under <a href={to('#solutions')}>Solutions</a>, pick a platform, then narrow the list with the filters, such as topic, difficulty, language and time complexity. The labels above the list show what is switched on. Choose one to remove it, or <b>Clear all</b>.</p>],
       ['Read a problem', <>
         <p>Each problem page shows the code, with a tab for each language it is solved in, and a link to the problem on its own site.</p>
@@ -55,17 +74,31 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'install-extension', group: 'Browser extension', title: 'Install the extension', about: 'Add study-ops sync to Chrome or Edge. You only do this once.',
+    slug: 'install-extension', group: 'Browser extension', title: 'Install the extension', about: 'Add study-ops sync to Chrome or Edge. You only do this once.', updated: '2026-12-29',
     sections: [
       ['Before you start', <p>study-ops sync{EXT_VERSION && ` ${EXT_VERSION}`} works in Chrome, Edge, Brave and other Chromium browsers on a computer. It isn’t in the browser stores yet, so you add it by hand. It works on LeetCode, GeeksforGeeks, HackerRank and CodeChef.</p>],
       ['Add it to Chrome or Edge', <>
-        <ol>
-          <li><b>Download the ZIP file</b> for your browser from the <a href={to('downloads/#install')}>Downloads page</a>.</li>
-          <li><b>Unzip it</b> into a folder you will keep. The browser runs the extension from there, so don’t delete it.</li>
-          <li><b>Open the extensions page.</b> Type <code>chrome://extensions</code> or <code>edge://extensions</code> in the address bar and press Enter.</li>
-          <li><b>Turn on Developer mode</b>, a switch on that page.</li>
-          <li><b>Choose Load unpacked</b> and pick the folder you unzipped.</li>
-        </ol>
+        <Tabs label="Your browser">
+          <Tab name="Chrome">
+            <ol>
+              <li><b>Download the ZIP file</b> for your browser from the <a href={to('downloads/#install')}>Downloads page</a>.</li>
+              <li><b>Unzip it</b> into a folder you will keep. The browser runs the extension from there, so don’t delete it.</li>
+              <li><b>Open the extensions page.</b> Copy this address into the address bar and press Enter:<Code>chrome://extensions</Code></li>
+              <li><b>Turn on Developer mode</b>, a switch on that page.</li>
+              <li><b>Choose Load unpacked</b> and pick the folder you unzipped.</li>
+            </ol>
+          </Tab>
+          <Tab name="Edge">
+            <ol>
+              <li><b>Download the ZIP file</b> for your browser from the <a href={to('downloads/#install')}>Downloads page</a>.</li>
+              <li><b>Unzip it</b> into a folder you will keep. The browser runs the extension from there, so don’t delete it.</li>
+              <li><b>Open the extensions page.</b> Copy this address into the address bar and press Enter:<Code>edge://extensions</Code></li>
+              <li><b>Turn on Developer mode</b>, a switch on that page.</li>
+              <li><b>Choose Load unpacked</b> and pick the folder you unzipped.</li>
+            </ol>
+          </Tab>
+        </Tabs>
+        <p>In Brave and other Chromium browsers, follow the steps for Chrome.</p>
         <p>Setup opens by itself when it is installed.</p>
       </>],
       ['Finish setup', <>
@@ -79,7 +112,7 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'github-sync', group: 'Browser extension', title: 'Save to GitHub', about: 'Add every accepted solution to a repository you own.',
+    slug: 'github-sync', group: 'Browser extension', title: 'Save to GitHub', about: 'Add every accepted solution to a repository you own.', updated: '2026-12-29',
     sections: [
       ['Connect GitHub', <>
         <p>Choose <b>In this browser and on GitHub</b> during setup, or <b>Connect GitHub</b> in the extension’s settings at any time.</p>
@@ -93,7 +126,7 @@ export const DOCS: Doc[] = [
       </>],
       ['How your repository looks', <>
         <p>Several sites can share one repository. Each site gets its own folder, with one folder per problem inside:</p>
-        <pre><code>{'LeetCode/\nHackerRank/\nGeeksforGeeks/\nCodeChef/'}</code></pre>
+        <Code>{'LeetCode/\nHackerRank/\nGeeksforGeeks/\nCodeChef/'}</Code>
         <p>Every problem has your code and a short page with its link, difficulty and topics. Files that are already in the repository are never changed.</p>
       </>],
       ['If you’re offline', <p>Solutions that GitHub can’t take right away wait in the browser and are added later.</p>],
@@ -102,19 +135,19 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'past-solutions', group: 'Browser extension', title: 'Bring in past solutions', about: 'Import what you solved before you installed the extension.',
+    slug: 'past-solutions', group: 'Browser extension', title: 'Bring in past solutions', about: 'Import what you solved before you installed the extension.', updated: '2026-12-29',
     sections: [
       ['How it works', <>
         <p>When you finish setup, the extension reads your newest accepted solution to each problem, from every site you are signed in to in this browser. You see a progress bar for each site.</p>
         <p>It may open a tab for a site in the background, and closes it when it is done.</p>
       </>],
       ['Run it again', <p>Choose <b>Refresh</b> in the extension’s popup or settings. It only reads what is missing.</p>],
-      ['How long it takes', <p>On LeetCode, 1,000 problems take about half an hour or more, because the extension asks at a gentle pace. You can close the settings page, but keep the browser open. If the browser closes, the import carries on next time.</p>],
+      ['How long it takes', <><p>On LeetCode, 1,000 problems take about half an hour or more, because the extension asks at a gentle pace.</p><Note kind="tip">You can close the settings page, but keep the browser open. If the browser closes, the import carries on next time.</Note></>],
       ['Stop it', <p>You can stop one site or all of them. What was read so far is kept.</p>],
     ],
   },
   {
-    slug: 'extension-help', group: 'Browser extension', title: 'Update and fix problems', about: 'Get the newest version, keep your solutions safe, and solve common problems.',
+    slug: 'extension-help', group: 'Browser extension', title: 'Update and fix problems', about: 'Get the newest version, keep your solutions safe, and solve common problems.', updated: '2026-12-29',
     sections: [
       ['Update it', <>
         <p>The extension checks for a new version about once a day and tells you when there is one.</p>
@@ -123,7 +156,7 @@ export const DOCS: Doc[] = [
           <li>Press <b>Reload</b> in the extension’s notice, or the reload button on the extensions page.</li>
           <li>Refresh any problem pages you have open.</li>
         </ol>
-        <p className="doc-note"><b>Don’t remove the old version first.</b> That deletes the solutions saved in your browser.</p>
+        <Note kind="danger"><b>Don’t remove the old version first.</b> That deletes the solutions saved in your browser.</Note>
       </>],
       ['Keep a copy of your solutions', <p>Choose <b>Download my solutions</b> in the extension’s settings. Do this before you remove the extension, because removing it deletes everything it saved in the browser. What is on GitHub stays there.</p>],
       ['A solution wasn’t saved', <ul>
@@ -137,7 +170,7 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'install-mac', group: 'Desktop app', title: 'Install on a Mac', about: 'Pick the right download, and open the app past the macOS warning.',
+    slug: 'install-mac', group: 'Desktop app', title: 'Install on a Mac', about: 'Pick the right download, and open the app past the macOS warning.', updated: '2026-12-29',
     sections: [
       ['Pick your download', <>
         <p>You need macOS 12 or later. Open the Apple menu and choose <b>About This Mac</b> to see which one you have:</p>
@@ -153,7 +186,8 @@ export const DOCS: Doc[] = [
         <li>Open study-ops from Applications.</li>
       </ol>],
       ['Open it the first time', <>
-        <p>The app isn’t signed with a paid Apple developer certificate yet, so macOS stops it once. Only continue if you downloaded it from the {downloads}.</p>
+        <p>The app isn’t signed with a paid Apple developer certificate yet, so macOS stops it once.</p>
+        <Note kind="warning">Only continue if you downloaded it from the {downloads}.</Note>
         <ol>
           <li>Close the warning.</li>
           <li>Open <b>System Settings → Privacy &amp; Security</b>.</li>
@@ -163,7 +197,7 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'install-windows', group: 'Desktop app', title: 'Install on Windows', about: 'Install the app, and open it past the SmartScreen warning.',
+    slug: 'install-windows', group: 'Desktop app', title: 'Install on Windows', about: 'Install the app, and open it past the SmartScreen warning.', updated: '2026-12-29',
     sections: [
       ['Pick your download', <>
         <p>You need 64-bit Windows 10 or 11. Both files are on the {downloads}{APP_VERSION && `. The newest version is ${APP_VERSION}`}.</p>
@@ -177,47 +211,38 @@ export const DOCS: Doc[] = [
       </>],
       ['Install it', <p>Open the file you downloaded and follow the steps.</p>],
       ['If Windows warns you', <>
-        <p>The app isn’t signed with a paid certificate yet, so SmartScreen may appear. Only continue if you downloaded it from the {downloads}.</p>
+        <p>The app isn’t signed with a paid certificate yet, so SmartScreen may appear.</p>
+        <Note kind="warning">Only continue if you downloaded it from the {downloads}.</Note>
         <ol><li>Choose <b>More info</b>.</li><li>Choose <b>Run anyway</b>.</li></ol>
       </>],
     ],
   },
   {
-    slug: 'desktop-app', group: 'Desktop app', title: 'Use and update the app', about: 'Read offline, save problems, get new solutions and update.',
+    slug: 'desktop-app', group: 'Desktop app', title: 'Use and update the app', about: 'Read offline, save problems, get new solutions and update.', updated: '2026-12-29',
     sections: [
       ['Read offline', <p>The whole library is inside the app, so you can search, filter and read without a connection. It follows your system’s light or dark theme, or you can pick one.</p>],
       ['Save problems', <p>Press <kbd>S</kbd> to save the problem you are reading and come back to it later. Saved problems stay on your computer.</p>],
       ['Get new solutions and updates', <>
-        <p>Choose <b>Check for new solutions and updates</b> in the sidebar. The app never checks by itself.</p>
+        <p>Choose <b>Check for new solutions and updates</b> in the sidebar.</p>
         <ul>
           <li>New solutions are added without installing anything.</li>
           <li>If there is a new version of the app, choose <b>Update and restart</b>. The app checks that the update is genuine before installing it.</li>
         </ul>
+        <Note>The app never checks by itself.</Note>
       </>],
-      ['Keyboard shortcuts', <>
-        <table>
-          <thead><tr><th>Keys</th><th>What they do</th></tr></thead>
-          <tbody>
-            <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Search or jump to anything</td></tr>
-            <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through the list</td></tr>
-            <tr><td><kbd>/</kbd></td><td>Filter the list</td></tr>
-            <tr><td><kbd>1</kbd> to <kbd>4</kbd></td><td>Switch the solution’s language</td></tr>
-            <tr><td><kbd>C</kbd></td><td>Copy the code</td></tr>
-            <tr><td><kbd>S</kbd></td><td>Save or unsave the problem</td></tr>
-            <tr><td><kbd>A</kbd></td><td>Ask the assistant</td></tr>
-            <tr><td><kbd>?</kbd></td><td>Show every shortcut</td></tr>
-          </tbody>
-        </table>
-        <p>On a Mac, use <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.</p>
-      </>],
+      ['Keyboard shortcuts', <Tabs label="Your system">
+        <Tab name="Mac">{shortcuts('⌘')}</Tab>
+        <Tab name="Windows">{shortcuts('Ctrl')}</Tab>
+      </Tabs>],
     ],
   },
   {
-    slug: 'ai-assistant', group: 'AI and plans', title: 'AI assistant', about: 'Get hints, explanations and worked solutions in the desktop app.',
+    slug: 'ai-assistant', group: 'AI and plans', title: 'AI assistant', about: 'Get hints, explanations and worked solutions in the desktop app.', updated: '2026-12-29',
     sections: [
       ['What it does', <>
         <p>Open a problem in the desktop app and press <kbd>A</kbd>. You can ask for a hint, an explanation of the approach or a full worked solution, then ask follow-up questions.</p>
-        <p>It <b>never submits anything</b> for you. AI answers can be wrong, so check them.</p>
+        <p>It <b>never submits anything</b> for you.</p>
+        <Note kind="warning">AI answers can be wrong, so check them.</Note>
       </>],
       ['Unlock it', <p>The assistant is a paid add-on, included in Pro and Teams. You paste a licence key once, and the app checks it on your computer with no account. {ON_SALE ? <>See <a href={at('plans')}>plans</a>.</> : <>The plans <a href={at('plans')}>aren’t on sale yet</a>.</>}</p>],
       ['Connect an AI', <>
@@ -235,10 +260,10 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'plans', group: 'AI and plans', title: 'Plans and pricing', about: 'What is free, and what Pro and Teams add.',
+    slug: 'plans', group: 'AI and plans', title: 'Plans and pricing', about: 'What is free, and what Pro and Teams add.', updated: '2026-12-29',
     sections: [
       ['Compare the plans', <>
-        {!ON_SALE && <p className="doc-note">Pro and Teams aren’t on sale yet. These are the launch prices.</p>}
+        {!ON_SALE && <Note>Pro and Teams aren’t on sale yet. These are the launch prices.</Note>}
         <table>
           <thead><tr><th>Plan</th><th>US dollars</th><th>In India</th></tr></thead>
           <tbody>{TIERS.map(t => {
@@ -252,7 +277,7 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'json-api', group: 'For developers', title: 'JSON API', about: 'The whole library as JSON. Free, with no key.',
+    slug: 'json-api', group: 'For developers', title: 'JSON API', about: 'The whole library as JSON. Free, with no key.', updated: '2026-12-29',
     sections: [
       ['Addresses', <>
         <p>Every address starts with <code>{API}</code></p>
@@ -265,12 +290,12 @@ export const DOCS: Doc[] = [
           </tbody>
         </table>
       </>],
-      ['Example', <pre><code>{`const api = '${API}';
+      ['Example', <Code>{`const api = '${API}';
 const { problems } = await (await fetch(api + 'problems.json')).json();
 const easy = problems.filter(p => p.difficulty === 'Easy');
 
 const problem = await (await fetch(\`\${api}problems/\${easy[0].id}.json\`)).json();
-console.log(problem.title, problem.solutions[0].code);`}</code></pre>],
+console.log(problem.title, problem.solutions[0].code);`}</Code>],
       ['Good to know', <ul>
         <li>These are plain files, so there is no search on the server. Load <code>problems.json</code> once and filter it yourself.</li>
         <li>Many fields are empty, because most problems have no summary or complexity yet.</li>
@@ -280,12 +305,12 @@ console.log(problem.title, problem.solutions[0].code);`}</code></pre>],
     ],
   },
   {
-    slug: 'contribute', group: 'For developers', title: 'Contribute and build', about: 'Add solutions, or run study-ops from its source code.',
+    slug: 'contribute', group: 'For developers', title: 'Contribute and build', about: 'Add solutions, or run study-ops from its source code.', updated: '2026-12-29',
     sections: [
       ['Add a solution', <p>Every problem is a folder in <a href={`${REPO}/tree/main/solutions`}>the public repository</a>. New problems, other languages and clearer explanations are all welcome. The <a href={`${REPO}/blob/main/CONTRIBUTING.md`}>contributing guide</a> covers the folder layout and checks.</p>],
-      ['Run the website', <><p>You need Git and Node.js 20 or later.</p><pre><code>{`git clone ${REPO}.git\ncd study-ops/website\nnpm install\nnpm run dev`}</code></pre></>],
-      ['Run the desktop app', <><p>You need Node.js 24 or later, Rust, and the <a href="https://v2.tauri.app/start/prerequisites/">Tauri prerequisites</a>. From the <code>study-ops</code> folder:</p><pre><code>{'cd desktop\nnpm install\nnpm run app'}</code></pre></>],
-      ['Build the extension', <><p>You need Node.js 24 or later. From the <code>study-ops</code> folder:</p><pre><code>{'cd extension\nnpm install\nnpm run build'}</code></pre><p>Then load <code>extension/dist/chrome</code> as described in <a href={at('install-extension')}>Install the extension</a>.</p></>],
+      ['Run the website', <><p>You need Git and Node.js 20 or later.</p><Code>{`git clone ${REPO}.git\ncd study-ops/website\nnpm install\nnpm run dev`}</Code></>],
+      ['Run the desktop app', <><p>You need Node.js 24 or later, Rust, and the <a href="https://v2.tauri.app/start/prerequisites/">Tauri prerequisites</a>. From the <code>study-ops</code> folder:</p><Code>{'cd desktop\nnpm install\nnpm run app'}</Code></>],
+      ['Build the extension', <><p>You need Node.js 24 or later. From the <code>study-ops</code> folder:</p><Code>{'cd extension\nnpm install\nnpm run build'}</Code><p>Then load <code>extension/dist/chrome</code> as described in <a href={at('install-extension')}>Install the extension</a>.</p></>],
       ['Get help', <p><a href={`${REPO}/issues`}>Open an issue on GitHub</a>, or use the <a href={to('contact/')}>contact form</a>. The live site is at <a href={LIVE}>{LIVE.replace(/^https:\/\/|\/$/g, '')}</a>.</p>],
     ],
   },
