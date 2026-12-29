@@ -77,7 +77,15 @@ const PAGES: Record<PolicyId, { title: string; short: ReactNode; sections: Secti
         <p>{DODO} collects your name, email, billing address and payment details, and handles them under its <a href="https://dodopayments.com/legal/privacy-policy">privacy policy</a>. It shares with us what we need to run your plan: your name, email, billing details, what you bought, its status and your licence key. We never receive your full card number.</p>
         <p>When you come back from the checkout, your browser receives the result, your email and your licence key in the page address. The page reads them to show you the result, then removes them from the address. It doesn’t save them.</p>
       </>],
-      ['The apps and the AI assistant', <p>The desktop app, browser extensions and AI assistant aren’t released yet. Before each one is, we’ll explain here what it stores and sends.</p>],
+      ['The apps and the AI assistant', <>
+        <p>We have no server for the desktop app or the browser extension, and neither sends us your solutions, questions or keys. Neither has analytics.</p>
+        <ul>
+          <li><b>Browser extension:</b> it keeps the solutions you get accepted, and your settings, in your browser. They leave it only if you connect GitHub, and then go to the repository you choose. A copy installed from a ZIP file also asks GitHub about once a day whether there is a newer version, without sending any account or solution. Its <a href={`${REPO}/blob/main/extension/PRIVACY.md`}>own privacy policy</a> has the details.</li>
+          <li><b>Desktop app:</b> it keeps your saved problems on your computer. It goes online for new solutions and updates only when you ask it to, and gets them from GitHub.</li>
+          <li><b>AI assistant,</b> in the desktop app: your licence key and any API keys are kept in your system’s password store. Your questions, with the problem they are about, go to the AI you connect, under that provider’s own terms and privacy policy. With a model on your own computer, they stay there. The app doesn’t save your conversations.</li>
+        </ul>
+        <p>As with any download, GitHub can see your IP address when the app or the extension contacts it.</p>
+      </>],
       ['Why we’re allowed to use it', <p>We use purchase details to provide the plan you bought and to meet tax and accounting law. We use your messages to answer you, which is in both our interests. We don’t sell personal data, or use it for advertising.</p>],
       ['Who else sees it', <p>Only Cloudflare, GitHub, Google, Dodo Payments and our email provider, for the reasons above, or an authority when the law requires it. They may process data in other countries, with the safeguards the law asks of them.</p>],
       ['How long we keep it', <p>We keep messages for up to two years after the last one, and purchase records for as long as tax law requires. After that we delete them.</p>],
