@@ -57,7 +57,7 @@ export default function Pricing() {
       </div></section>
       <section className="band"><div className="wrap">
         <div className="plans">{TIERS.map(t => <PlanCard key={t.name} t={t} period={period} currency={currency} canBuy={canBuy} />)}</div>
-        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.{canBuy && <> By buying a plan, you agree to the <a href={to('terms/')}>Terms of Service</a> and <a href={to('refunds/')}>refund policy</a>.</>}</p>
+        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app is a free beta.{canBuy && <> By buying a plan, you agree to the <a href={to('terms/')}>Terms of Service</a> and <a href={to('refunds/')}>refund policy</a>.</>}</p>
         <div className="panel tracks">
           <b>Interview prep tracks</b>
           <p>Curated lists of problems for interview practice, ordered from warm-up to hard. Partners such as bootcamps can sponsor a track, and sponsored tracks are always labelled.</p>

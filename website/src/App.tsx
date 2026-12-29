@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import ListPage from './pages/ListPage';
 import Missing from './pages/Missing';
 import ProblemPage from './pages/ProblemPage';
+import Docs from './pages/Docs';
 import Downloads from './pages/Downloads';
 import Policies from './pages/Policies';
 import Pricing from './pages/Pricing';
@@ -29,6 +30,7 @@ export default function App({ path }: { path?: string }) {
       {route.view === 'problem' ? <ProblemPage problem={route.problem} filters={filters} />
         : route.view === 'platform' || route.view === 'topic' ? <ListPage of={route} setFilters={setFilters} />
         : route.view === 'missing' ? <Missing />
+        : route.view === 'docs' ? <Docs doc={route.doc} />
         : route.view === 'downloads' ? <Downloads />
         : route.view === 'pricing' ? <Pricing />
         : route.view === 'contact' ? <Contact />

@@ -18,6 +18,7 @@ interface Props {
 const LINKS = [
   { href: to('#solutions'), label: 'Solutions', view: 'home' },
   { href: to('downloads/'), label: 'Downloads', view: 'downloads' },
+  { href: to('docs/'), label: 'Documentation', view: 'docs' },
   { href: to('pricing/'), label: 'Pricing', view: 'pricing' },
   { href: to('contact/'), label: 'Contact', view: 'contact' },
 ];
