@@ -20,11 +20,11 @@ export function metaFor(route: Route): Meta {
   const n = (x: number) => x.toLocaleString('en-US');
   switch (route.view) {
     case 'home': return {
-      title: 'study-ops: LeetCode, GeeksforGeeks and HackerRank solutions', path: '', index: true,
+      title: `study-ops: ${COVERED} solutions`, path: '', index: true,
       description: `${n(TOTAL)} open-source solutions to ${COVERED} problems. Filter by topic, difficulty and language, and copy the code. Free to browse.`,
       ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'study-ops', url: LIVE },
     };
-    case 'downloads': return { title: named('Desktop app and browser extensions'), path: 'downloads/', index: true, description: 'The study-ops desktop app for macOS and Windows, and extensions that save your accepted submissions to your own GitHub repository. Coming soon.' };
+    case 'downloads': return { title: named('Desktop app and browser extensions'), path: 'downloads/', index: true, description: 'The study-ops desktop app for macOS and Windows, and extensions that save your accepted submissions to your own GitHub repository.' };
     case 'docs': return { title: `${route.doc.title} | study-ops docs`, path: docPath(route.doc.slug), index: true, description: route.doc.about, ld: crumbs(['Documentation', docPath('')], ...(route.doc.slug ? [[route.doc.title, docPath(route.doc.slug)] as [string, string]] : [])) };
     case 'pricing': return { title: named('Pricing: Free, Pro and Teams plans'), path: 'pricing/', index: true, description: 'Every solution on study-ops is free to browse. See the launch prices for Pro and Teams, which add an AI assistant, progress tracking and team tools.' };
     case 'contact': return { title: named('Contact'), path: 'contact/', index: true, description: 'Ask a question, report a wrong solution or talk to us about study-ops for your college or team.' };

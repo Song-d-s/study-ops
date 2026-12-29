@@ -28,7 +28,7 @@ console.log(problem.title, problem.solutions[0].code);
 | Field | Type | Notes |
 | --- | --- | --- |
 | `id` | text | Such as `leetcode-two-sum` |
-| `platform` | text | `leetcode`, `geeksforgeeks` or `hackerrank` |
+| `platform` | text | `leetcode`, `geeksforgeeks`, `hackerrank` or `codechef` |
 | `number` | number or null | The platform's own problem number |
 | `title` | text | |
 | `difficulty` | text or null | `Easy`, `Medium` or `Hard` |

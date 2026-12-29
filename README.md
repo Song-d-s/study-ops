@@ -24,7 +24,7 @@
 
 study-ops is an open-source library of worked solutions to coding problems. Pick a platform, filter to the problem you need, and read the approach, the complexity and the code in one place.
 
-It began as three separate collections, one each for LeetCode, GeeksforGeeks and HackerRank. Together they now hold 2,491 problems, in one home that anyone can read and add to.
+It began as three separate collections, one each for LeetCode, GeeksforGeeks and HackerRank. With CodeChef added, the library now holds 4,283 problems, in one home that anyone can read and add to.
 
 ## See it
 
@@ -38,7 +38,7 @@ It began as three separate collections, one each for LeetCode, GeeksforGeeks and
 
 ### The desktop app
 
-In development for macOS and Windows. There is no download yet, but you can [run it from source](#try-the-desktop-app).
+A free beta for macOS and Windows: [download it](https://study-ops.ankit-parekh.dev/downloads), or [run it from source](#try-the-desktop-app).
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/still-desktop-dark.webp">
@@ -50,11 +50,11 @@ In development for macOS and Windows. There is no download yet, but you can [run
 
 | Platform | Solutions collected | Status |
 | --- | ---: | --- |
-| [LeetCode](https://leetcode.com/) | 1,406 | On the site |
-| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 615 | On the site |
-| [HackerRank](https://www.hackerrank.com/) | 470 | On the site |
+| [LeetCode](https://leetcode.com/) | 2,457 | On the site |
+| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 988 | On the site |
+| [HackerRank](https://www.hackerrank.com/) | 479 | On the site |
 | [Codeforces](https://codeforces.com/) | – | Coming soon |
-| [CodeChef](https://www.codechef.com/) | – | Coming soon |
+| [CodeChef](https://www.codechef.com/) | 359 | On the site |
 | [HackerEarth](https://www.hackerearth.com/) | – | Coming soon |
 
 > [!NOTE]
@@ -74,8 +74,8 @@ In development for macOS and Windows. There is no download yet, but you can [run
 | | What | Status |
 | --- | --- | --- |
 | 🌐 | **Website:** browse, filter and read solutions | [Live](https://study-ops.ankit-parekh.dev/) |
-| 🔄 | **Sync extension for Chrome and Firefox:** saves your accepted submissions in your browser and, if you choose, to your own GitHub repository. Edge and Safari are planned | In development, [run it from source](#try-the-browser-extension) |
-| 💻 | **Desktop app:** the library offline on macOS and Windows, built with Tauri | In development, [run it from source](#try-the-desktop-app) |
+| 🔄 | **Sync extension for Chrome and Edge:** saves your accepted submissions in your browser and, if you choose, to your own GitHub repository. Firefox and Safari are planned | [Download](https://study-ops.ankit-parekh.dev/downloads) |
+| 💻 | **Desktop app:** the library offline on macOS and Windows, built with Tauri | Free beta, [download](https://study-ops.ankit-parekh.dev/downloads) |
 | 🤖 | **AI assistant:** worked solutions to learn from inside the desktop app, using your own API key (BYOK) and choice of model. It never submits answers for you | In development, part of Pro |
 
 **Pricing:** the library is free. Pro and Teams plans will add the AI assistant, progress tracking and team tools, but they are not on sale yet. See the [launch prices](https://study-ops.ankit-parekh.dev/pricing/).
@@ -123,7 +123,7 @@ Changes to `website/` or `solutions/` deploy to the [live site](https://study-op
 
 ## Try the desktop app
 
-It has no release yet, so there is nothing to download. To run it from source you need Node.js 24 or later, [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). From the `study-ops` folder:
+[Download it](https://study-ops.ankit-parekh.dev/downloads) for macOS or Windows. To run it from source instead, you need Node.js 24 or later, [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). From the `study-ops` folder:
 
 ```bash
 cd desktop
@@ -135,7 +135,7 @@ npm run app
 
 ## Try the browser extension
 
-It isn't in any browser store yet. To build it you need Node.js 24 or later. From the `study-ops` folder:
+[Download it](https://study-ops.ankit-parekh.dev/downloads) for Chrome or Edge. It isn't in any browser store yet. To build it yourself, you need Node.js 24 or later. From the `study-ops` folder:
 
 ```bash
 cd extension
