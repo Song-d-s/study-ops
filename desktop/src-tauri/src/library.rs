@@ -17,7 +17,7 @@ const SITE: &str = "https://ops-universe-hq.github.io/study-ops/library";
 /// Raised with FORMAT in `desktop/scripts/library.mjs`.
 const FORMAT: u32 = 1;
 const MAX_BYTES: usize = 64 * 1024 * 1024;
-const PLATFORMS: [&str; 5] = ["leetcode", "gfg", "hackerrank", "codeforces", "codechef"];
+const PLATFORMS: [&str; 6] = ["leetcode", "gfg", "hackerrank", "codeforces", "codechef", "hackerearth"];
 const LANGS: [&str; 6] = ["cpp", "py", "js", "java", "sql", "sh"];
 const DAMAGED: &str = "The downloaded library was damaged, so the one you have was kept. Try again later.";
 

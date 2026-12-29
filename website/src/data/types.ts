@@ -1,4 +1,4 @@
-export type PlatformId = 'leetcode' | 'gfg' | 'hackerrank' | 'codeforces' | 'codechef';
+export type PlatformId = 'leetcode' | 'gfg' | 'hackerrank' | 'codeforces' | 'codechef' | 'hackerearth';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 /** Where a solution came from. */
 export type Origin = 'manual' | 'automation' | 'contributor' | 'generated' | 'unknown';

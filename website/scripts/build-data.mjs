@@ -8,7 +8,7 @@ import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..'), FROM = join(SITE, '../solutions');
-const PLATFORM = { leetcode: 'leetcode', geeksforgeeks: 'gfg', hackerrank: 'hackerrank', codeforces: 'codeforces', codechef: 'codechef' };
+const PLATFORM = { leetcode: 'leetcode', geeksforgeeks: 'gfg', hackerrank: 'hackerrank', codeforces: 'codeforces', codechef: 'codechef', hackerearth: 'hackerearth' };
 const FILES = { 'solution.cpp': 'cpp', 'solution.py': 'py', 'solution.js': 'js', 'Solution.java': 'java', 'solution.sql': 'sql', 'solution.sh': 'sh' };
 const FIELDS = ['title', 'platform', 'number', 'difficulty', 'topics', 'pattern', 'time', 'space', 'url', 'solutions', 'wanted'];
 const ORIGINS = ['manual', 'automation', 'contributor', 'generated', 'unknown'];

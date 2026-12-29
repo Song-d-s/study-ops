@@ -7,7 +7,7 @@ export const BASE = import.meta.env.BASE_URL;
 // A link inside the site: to('pricing/'), to('#solutions').
 export const to = (path = '') => BASE + path;
 
-const DIR: Record<PlatformId, string> = { leetcode: 'leetcode', gfg: 'geeksforgeeks', hackerrank: 'hackerrank', codeforces: 'codeforces', codechef: 'codechef' };
+const DIR: Record<PlatformId, string> = { leetcode: 'leetcode', gfg: 'geeksforgeeks', hackerrank: 'hackerrank', codeforces: 'codeforces', codechef: 'codechef', hackerearth: 'hackerearth' };
 export const platformPath = (id: PlatformId) => `problems/${DIR[id]}/`;
 // p-gfg-two-sum is at problems/geeksforgeeks/two-sum/. scripts/build-data.mjs writes the same address into the API.
 export const problemPath = (p: { id: string; platform: PlatformId }) => `${platformPath(p.platform)}${p.id.slice(p.platform.length + 3)}/`;

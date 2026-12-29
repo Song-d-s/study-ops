@@ -1,8 +1,8 @@
-import { siCodechef, siCodeforces, siGeeksforgeeks, siHackerrank, siLeetcode } from 'simple-icons';
+import { siCodechef, siCodeforces, siGeeksforgeeks, siHackerearth, siHackerrank, siLeetcode } from 'simple-icons';
 import type { PlatformId } from '../data/types';
 
 export const PATHS: Record<PlatformId, string> = {
-  leetcode: siLeetcode.path, gfg: siGeeksforgeeks.path, hackerrank: siHackerrank.path, codeforces: siCodeforces.path, codechef: siCodechef.path,
+  leetcode: siLeetcode.path, gfg: siGeeksforgeeks.path, hackerrank: siHackerrank.path, codeforces: siCodeforces.path, codechef: siCodechef.path, hackerearth: siHackerearth.path,
 };
 
 // Platform logos from simple-icons, drawn in the surrounding text colour so they hold up in both
